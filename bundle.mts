@@ -52,6 +52,78 @@ const leafletGlobal: esbuild.Plugin = {
   },
 };
 
+// ./unstable leaves every package import to the consumer's bundler, so a
+// package that bundles it and imports the same libraries itself, such as
+// Leaflet-Geoman Pro, ships each of them once. Only packages Free depends on
+// may be imported, since those are what a consumer installs with it.
+const manifest = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
+const installedWithFree = new Set([
+  ...Object.keys(manifest.dependencies),
+  ...Object.keys(manifest.peerDependencies),
+]);
+const externalPackages: esbuild.Plugin = {
+  name: 'external-packages',
+  setup(build) {
+    build.onResolve({ filter: /^[^./]/ }, async (args) => {
+      // the build.resolve call below, which finds the file
+      if (args.pluginData === externalPackages) return undefined;
+      const name = args.path.match(/^(@[^/]+\/)?[^/]+/)![0];
+      if (!installedWithFree.has(name)) {
+        return {
+          errors: [
+            {
+              text: `'${args.path}' is from '${name}', which is not in dependencies or peerDependencies`,
+            },
+          ],
+        };
+      }
+      if (args.path === name) {
+        return { path: args.path, external: true };
+      }
+      // Node's ESM resolution needs the file of a subpath in a package
+      // without an exports map, such as lodash/get.js for 'lodash/get'
+      const resolved = await build.resolve(args.path, {
+        kind: args.kind,
+        resolveDir: args.resolveDir,
+        pluginData: externalPackages,
+      });
+      if (resolved.errors.length > 0) {
+        return { errors: resolved.errors };
+      }
+      const file = resolved.path.split(path.sep).join('/');
+      const marker = `/node_modules/${name}/`;
+      const at = file.lastIndexOf(marker);
+      // such as a link: or file: dependency
+      if (at < 0) {
+        return {
+          errors: [
+            { text: `'${args.path}' resolved outside node_modules: ${file}` },
+          ],
+        };
+      }
+      const root = file.slice(0, at + marker.length);
+      const { exports } = JSON.parse(
+        fs.readFileSync(`${root}package.json`, 'utf8')
+      );
+      return {
+        path: exports ? args.path : `${name}/${file.slice(root.length)}`,
+        external: true,
+      };
+    });
+    // Nothing from node_modules may be bundled, even through a relative path
+    build.onEnd(({ metafile }) => {
+      // no metafile when the build failed
+      if (!metafile) return;
+      const bundled = Object.keys(metafile.inputs).filter((input) =>
+        input.includes('node_modules')
+      );
+      if (bundled.length > 0) {
+        throw new Error(`./unstable bundles ${bundled.join(', ')}`);
+      }
+    });
+  },
+};
+
 // The script build: adds Leaflet-Geoman to the global `L`
 const globalOptions: esbuild.BuildOptions = {
   ...buildOptions,
@@ -127,11 +199,23 @@ if (process.env.DEV) {
 
   // ./unstable for @geoman-io packages, which bundle and minify it themselves.
   // It contains all of the main entry, so they import it instead of `.`.
+  // Its dependencies are left to their bundler (see externalPackages).
   await esbuild.build({
     ...buildOptions,
     entryPoints: ['./src/js/unstable.ts'],
     outfile: './dist/leaflet-geoman-unstable.js',
-    plugins,
+    metafile: true,
+    plugins: [...plugins, externalPackages],
+  });
+  // The e2e fixture loads ./unstable through a bundler, as @geoman-io
+  // packages do, since a browser can't resolve its package imports
+  await esbuild.build({
+    bundle: true,
+    entryPoints: ['./dist/leaflet-geoman-unstable.js'],
+    format: 'esm',
+    external: ['leaflet'],
+    outfile: './cypress/fixtures/unstable-bundle.js',
+    define: { 'process.env.NODE_ENV': '"development"' },
   });
 
   // Build the script build and its minified version

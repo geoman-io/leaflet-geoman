@@ -5,6 +5,12 @@
  * in any release. It contains all of the main entry, including `PM` and its
  * setup, so import it instead of the main entry, never both: each would load
  * its own copy of Geoman.
+ *
+ * Unlike the main entry, it leaves its libraries (Turf, polyclip-ts, lodash)
+ * to the consumer's bundler, which finds them in this package's dependencies.
+ * A package that imports the same libraries itself then ships each of them
+ * once instead of twice. The build fails when it would import a package that
+ * is not in dependencies or peerDependencies.
  */
 export { PM, PMButton } from './index';
 // The Leaflet and Geoman internals that the classes' types use
