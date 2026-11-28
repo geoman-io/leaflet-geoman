@@ -6,8 +6,9 @@
       { "imports": { "leaflet": "/node_modules/leaflet/dist/leaflet.js" } }
     </script>
     <script type="module">
-      // ./unstable alone, the way @geoman-io packages use it
-      const unstable = await import('/dist/leaflet-geoman-unstable.js');
+      // ./unstable alone, bundled the way @geoman-io packages use it
+      // (pnpm run build writes it)
+      const unstable = await import('/cypress/fixtures/unstable-bundle.js');
       const L = await import('leaflet');
       window.geoman = { unstable, L, map: new L.Map('map') };
     </script>
