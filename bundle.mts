@@ -92,7 +92,16 @@ const externalPackages: esbuild.Plugin = {
       }
       const file = resolved.path.split(path.sep).join('/');
       const marker = `/node_modules/${name}/`;
-      const root = file.slice(0, file.lastIndexOf(marker) + marker.length);
+      const at = file.lastIndexOf(marker);
+      // such as a link: or file: dependency
+      if (at < 0) {
+        return {
+          errors: [
+            { text: `'${args.path}' resolved outside node_modules: ${file}` },
+          ],
+        };
+      }
+      const root = file.slice(0, at + marker.length);
       const { exports } = JSON.parse(
         fs.readFileSync(`${root}package.json`, 'utf8')
       );
