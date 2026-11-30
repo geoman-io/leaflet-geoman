@@ -1238,7 +1238,7 @@ describe('Edit Rectangle corner snapping', () => {
 
   // A rectangle from (200, 200) to (300, 300) in edit mode, and a triangle
   // whose vertex at (310, 312) is the snap target
-  function setup(win: Win) {
+  function setup(win: Win, beforeEnable?: (rect: L.Rectangle) => void) {
     new win.L.Polygon([
       ll(win, 310, 312),
       ll(win, 420, 312),
@@ -1248,6 +1248,7 @@ describe('Edit Rectangle corner snapping', () => {
       ll(win, 200, 200),
       ll(win, 300, 300),
     ]).addTo(win.map);
+    beforeEnable?.(rect);
     rect.pm.enable();
     return rect;
   }
@@ -1336,6 +1337,45 @@ describe('Edit Rectangle corner snapping', () => {
       veto = false;
     });
     dragCorner();
+    expectSnapped();
+  });
+
+  it('unbinds corner handlers an override returns anew on each call', () => {
+    const seen: L.LatLng[] = [];
+    cy.window().then((w) => {
+      const win = w as Win;
+      const defaults =
+        win.L.PM.Edit.Rectangle.prototype.unstable_cornerDragHandlers;
+      const rect = setup(win, (r) => {
+        // new closures on each call, around the default handlers
+        (r.pm as any).unstable_cornerDragHandlers = function (this: any) {
+          const d = defaults.call(this);
+          return {
+            dragstart(this: any, e: any) {
+              d.dragstart.call(this, e);
+            },
+            drag(this: any, e: any) {
+              seen.push(e.target.getLatLng().clone());
+              d.drag.call(this, e);
+            },
+            dragend(this: any, e: any) {
+              d.dragend.call(this, e);
+            },
+          };
+        };
+      });
+      (rect.pm as any).applyOptions();
+      (rect.pm as any).applyOptions();
+    });
+    dragCorner();
+    cy.window().then((w) => {
+      const win = w as Win;
+      // once per move, and the second move sees the snapped marker
+      expect(seen).to.have.length(2);
+      const target = ll(win, 310, 312);
+      expect(seen[1].lat).to.be.closeTo(target.lat, 1e-9);
+      expect(seen[1].lng).to.be.closeTo(target.lng, 1e-9);
+    });
     expectSnapped();
   });
 

@@ -62,6 +62,10 @@ class EditRectangle extends EditPolygon {
   declare _cornerMarkers: ExtendedMarker[];
   declare _layerEdited?: boolean;
   declare _angle?: number;
+  // what _addMarkerEvents bound, for applyOptions to unbind
+  declare _boundCornerHandlers?: ReturnType<
+    EditRectangle['unstable_cornerDragHandlers']
+  >;
   declare options: EditOptions;
 
   // initializes Rectangle Markers
@@ -101,13 +105,16 @@ class EditRectangle extends EditPolygon {
   applyOptions() {
     // _initSnappableMarkers re-binds _handleSnapping, which puts it behind
     // corner handlers already bound, so a corner would resize the rectangle
-    // before it snaps. Unbind them here; _addMarkerEvents binds them last.
-    const { dragstart, drag, dragend } = this.unstable_cornerDragHandlers();
-    this._markers[0].forEach((marker) => {
-      marker.off('dragstart', dragstart, this);
-      marker.off('drag', drag, this);
-      marker.off('dragend', dragend, this);
-    });
+    // before it snaps. Unbind the handlers _addMarkerEvents bound (an
+    // override may return new ones on each call); it binds them last.
+    const bound = this._boundCornerHandlers;
+    if (bound) {
+      this._markers[0].forEach((marker) => {
+        marker.off('dragstart', bound.dragstart, this);
+        marker.off('drag', bound.drag, this);
+        marker.off('dragend', bound.dragend, this);
+      });
+    }
     if (this.options.snappable) {
       this._initSnappableMarkers();
     } else {
@@ -152,7 +159,8 @@ class EditRectangle extends EditPolygon {
     };
   }
   _addMarkerEvents() {
-    const { dragstart, drag, dragend } = this.unstable_cornerDragHandlers();
+    this._boundCornerHandlers = this.unstable_cornerDragHandlers();
+    const { dragstart, drag, dragend } = this._boundCornerHandlers;
     this._markers[0].forEach((marker) => {
       marker.on('dragstart', dragstart, this);
       marker.on('drag', drag, this);
