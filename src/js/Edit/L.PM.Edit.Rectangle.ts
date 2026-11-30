@@ -99,6 +99,15 @@ class EditRectangle extends EditPolygon {
     });
   }
   applyOptions() {
+    // _initSnappableMarkers re-binds _handleSnapping, which puts it behind
+    // corner handlers already bound, so a corner would resize the rectangle
+    // before it snaps. Unbind them here; _addMarkerEvents binds them last.
+    const { dragstart, drag, dragend } = this.unstable_cornerDragHandlers();
+    this._markers[0].forEach((marker) => {
+      marker.off('dragstart', dragstart, this);
+      marker.off('drag', drag, this);
+      marker.off('dragend', dragend, this);
+    });
     if (this.options.snappable) {
       this._initSnappableMarkers();
     } else {
