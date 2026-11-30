@@ -177,8 +177,9 @@ const SnapMixin: ISnapMixin & ThisType<SnapMixinContext & ISnapMixin> = {
       marker.on('dragend', this._cleanupSnapping, this);
     });
   },
-  // the inverse of _assignEvents, for vertex markers that stay when
-  // snappable is turned off
+  // Stops the snapping _assignEvents bound, for vertex markers that stay when
+  // snappable is turned off. dragend → _cleanupSnapping stays bound, so a
+  // drag in progress still clears its snap state when it ends.
   _unassignEvents(markerArr) {
     markerArr.forEach((marker) => {
       if (Array.isArray(marker)) {
@@ -186,7 +187,6 @@ const SnapMixin: ISnapMixin & ThisType<SnapMixinContext & ISnapMixin> = {
         return;
       }
       marker.off('drag', this._handleSnapping, this);
-      marker.off('dragend', this._cleanupSnapping, this);
     });
   },
   _cleanupSnapping(e) {

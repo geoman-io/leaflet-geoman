@@ -17,6 +17,9 @@ describe('snappable off during edit mode', () => {
     dragged: (layer: any, win: Win) => L.LatLng;
     // where the press starts, when not at (300, 300)
     from?: [number, number];
+    // keeps its vertex markers when its options are applied, which is where
+    // snapping outlived snappable: false; the other shapes are controls
+    keepsMarkers?: true;
   };
   const nearest = (points: L.LatLng[], win: Win) =>
     points.reduce((a, b) =>
@@ -32,14 +35,34 @@ describe('snappable off during edit mode', () => {
           ll(win, 200, 300),
         ]),
       dragged: (layer, win) => nearest(layer.getLatLngs()[0], win),
+      keepsMarkers: true,
+    },
+    // a vertex of the second polygon, two levels down in the markers
+    MultiPolygon: {
+      add: (win) =>
+        new win.L.Polygon([
+          [[ll(win, 50, 50), ll(win, 100, 50), ll(win, 100, 100)]],
+          [
+            [
+              ll(win, 200, 200),
+              ll(win, 300, 200),
+              ll(win, 300, 300),
+              ll(win, 200, 300),
+            ],
+          ],
+        ]),
+      dragged: (layer, win) => nearest(layer.getLatLngs().flat(2), win),
+      keepsMarkers: true,
     },
     Line: {
       add: (win) => new win.L.Polyline([ll(win, 200, 200), ll(win, 300, 300)]),
       dragged: (layer, win) => nearest(layer.getLatLngs(), win),
+      keepsMarkers: true,
     },
     Rectangle: {
       add: (win) => new win.L.Rectangle([ll(win, 200, 200), ll(win, 300, 300)]),
       dragged: (layer, win) => nearest(layer.getLatLngs()[0], win),
+      keepsMarkers: true,
     },
     Circle: {
       // the center marker
@@ -109,7 +132,12 @@ describe('snappable off during edit mode', () => {
 
   Object.entries(shapes).forEach(([name, shape]) => {
     off.forEach(([how, turnOff]) => {
-      it(`${name}: does not snap after ${how}`, () => {
+      // enable(options) rebuilds the markers, so it never had the bug
+      const control =
+        !shape.keepsMarkers || how !== 'setGlobalOptions'
+          ? ' (control, passes on the base)'
+          : '';
+      it(`${name}: does not snap after ${how}${control}`, () => {
         let snaps = { count: 0 };
         cy.window().then((w) => {
           const win = w as Win;
@@ -132,6 +160,48 @@ describe('snappable off during edit mode', () => {
         });
       });
     });
+
+    if (shape.keepsMarkers) {
+      it(`${name}: leaves no snapping state when snappable is turned off mid-drag`, () => {
+        let listenersBefore = -1;
+        const removeListeners = (win: Win) =>
+          ((win.map as any)._events?.layerremove ?? []).length;
+        const draggedMarker = (win: Win) => {
+          const layer = win.map.pm.getGeomanLayers()[1] as any;
+          return (layer.pm._markers.flat(Infinity) as any[]).reduce((a, b) =>
+            a.getLatLng().distanceTo(target(win)) <=
+            b.getLatLng().distanceTo(target(win))
+              ? a
+              : b
+          );
+        };
+        cy.window().then((w) => {
+          const win = w as Win;
+          setup(win, shape);
+          listenersBefore = removeListeners(win);
+        });
+        cy.get(mapSelector)
+          .trigger('pointerdown', 300, 300, { which: 1 })
+          .trigger('pointermove', 307, 309, { which: 1 });
+        cy.window().then((w) => {
+          const win = w as Win;
+          expect(draggedMarker(win)._snapped, 'snapped mid-drag').to.eq(true);
+          win.map.pm.setGlobalOptions({ snappable: false });
+        });
+        cy.get(mapSelector)
+          .trigger('pointermove', 309, 311, { which: 1 })
+          .trigger('pointerup', 309, 311, { which: 1 });
+        cy.window().then((w) => {
+          const win = w as Win;
+          const layer = win.map.pm.getGeomanLayers()[1] as any;
+          expect(draggedMarker(win)._snapped, '_snapped').to.eq(false);
+          expect(layer.pm._snapList, '_snapList').to.eq(undefined);
+          expect(removeListeners(win), 'layerremove listeners').to.eq(
+            listenersBefore
+          );
+        });
+      });
+    }
 
     // the same drag with no options change, for the count to compare to
     const baseline = { snaps: -1 };
