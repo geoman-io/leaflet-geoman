@@ -1229,3 +1229,173 @@ describe('Draw Rectangle', () => {
     });
   });
 });
+
+describe('Edit Rectangle corner snapping', () => {
+  const mapSelector = '#map';
+  type Win = Cypress.AUTWindow;
+  const ll = (win: Win, x: number, y: number) =>
+    win.map.containerPointToLatLng([x, y]);
+
+  // A rectangle from (200, 200) to (300, 300) in edit mode, and a triangle
+  // whose vertex at (310, 312) is the snap target
+  function setup(win: Win, beforeEnable?: (rect: L.Rectangle) => void) {
+    new win.L.Polygon([
+      ll(win, 310, 312),
+      ll(win, 420, 312),
+      ll(win, 420, 420),
+    ]).addTo(win.map);
+    const rect = new win.L.Rectangle([
+      ll(win, 200, 200),
+      ll(win, 300, 300),
+    ]).addTo(win.map);
+    beforeEnable?.(rect);
+    rect.pm.enable();
+    return rect;
+  }
+
+  // drags the corner at (300, 300) to (307, 309), about 4 px from the target
+  function dragCorner() {
+    cy.get(mapSelector)
+      .trigger('pointerdown', 300, 300, { which: 1 })
+      .trigger('pointermove', 304, 305, { which: 1 })
+      .trigger('pointermove', 307, 309, { which: 1 })
+      .trigger('pointerup', 307, 309, { which: 1 });
+  }
+
+  // the dragged corner, in the layer and on its marker, is the target
+  function expectSnapped() {
+    cy.window().then((w) => {
+      const win = w as Win;
+      const rect = win.map.pm.getGeomanLayers()[1] as L.Rectangle;
+      const target = ll(win, 310, 312);
+      const ring = rect.getLatLngs()[0] as L.LatLng[];
+      const corner = ring.reduce((a, b) =>
+        a.distanceTo(target) <= b.distanceTo(target) ? a : b
+      );
+      expect(corner.lat).to.be.closeTo(target.lat, 1e-9);
+      expect(corner.lng).to.be.closeTo(target.lng, 1e-9);
+      const marker = (rect.pm as any)._markers[0].find((m: L.Marker) =>
+        m.getLatLng().equals(corner)
+      );
+      expect(marker, 'corner marker at the snapped corner').to.exist;
+    });
+  }
+
+  const cases: [string, (win: Win, rect: L.Rectangle) => void][] = [
+    ['no options change', () => {}],
+    [
+      'setGlobalOptions',
+      (win) => {
+        win.map.pm.setGlobalOptions({ continueDrawing: true });
+      },
+    ],
+    ['applyOptions', (win, rect) => (rect.pm as any).applyOptions()],
+    [
+      'snappable off and on',
+      (win) => {
+        win.map.pm.setGlobalOptions({ snappable: false });
+        win.map.pm.setGlobalOptions({ snappable: true });
+      },
+    ],
+    [
+      'pinning on and off',
+      (win) => {
+        win.map.pm.setGlobalOptions({ pinning: true });
+        win.map.pm.setGlobalOptions({ pinning: false });
+      },
+    ],
+    ['setOptions', (win, rect) => rect.pm.setOptions({ snapDistance: 30 })],
+    ['a second enable', (win, rect) => rect.pm.enable()],
+  ];
+  cases.forEach(([name, trigger]) => {
+    it(`snaps the rectangle corner after ${name}`, () => {
+      cy.window().then((w) => {
+        const win = w as Win;
+        trigger(win, setup(win));
+      });
+      dragCorner();
+      expectSnapped();
+    });
+  });
+
+  it('snaps the rectangle corner after a vetoed drag reset the markers', () => {
+    let veto = true;
+    cy.window().then((w) => {
+      const win = w as Win;
+      setup(win);
+      win.map.pm.unstable_validators.push(
+        (c) => !(veto && c.action === 'edit:vertexmove')
+      );
+    });
+    // vetoed: _onMarkerDragEnd rebuilds the markers and calls applyOptions
+    dragCorner();
+    cy.window().then((w) => {
+      const win = w as Win;
+      const rect = win.map.pm.getGeomanLayers()[1] as L.Rectangle;
+      const ring = rect.getLatLngs()[0] as L.LatLng[];
+      expect(ring.some((p) => p.equals(ll(win, 300, 300), 1e-9))).to.eq(true);
+      veto = false;
+    });
+    dragCorner();
+    expectSnapped();
+  });
+
+  it('unbinds corner handlers an override returns anew on each call', () => {
+    const seen: L.LatLng[] = [];
+    cy.window().then((w) => {
+      const win = w as Win;
+      const defaults =
+        win.L.PM.Edit.Rectangle.prototype.unstable_cornerDragHandlers;
+      const rect = setup(win, (r) => {
+        // new closures on each call, around the default handlers
+        (r.pm as any).unstable_cornerDragHandlers = function (this: any) {
+          const d = defaults.call(this);
+          return {
+            dragstart(this: any, e: any) {
+              d.dragstart.call(this, e);
+            },
+            drag(this: any, e: any) {
+              seen.push(e.target.getLatLng().clone());
+              d.drag.call(this, e);
+            },
+            dragend(this: any, e: any) {
+              d.dragend.call(this, e);
+            },
+          };
+        };
+      });
+      (rect.pm as any).applyOptions();
+      (rect.pm as any).applyOptions();
+    });
+    dragCorner();
+    cy.window().then((w) => {
+      const win = w as Win;
+      // once per move, and the second move sees the snapped marker
+      expect(seen).to.have.length(2);
+      const target = ll(win, 310, 312);
+      expect(seen[1].lat).to.be.closeTo(target.lat, 1e-9);
+      expect(seen[1].lng).to.be.closeTo(target.lng, 1e-9);
+    });
+    expectSnapped();
+  });
+
+  it('fires pm:snap and pm:markerdrag once per move after several setGlobalOptions', () => {
+    const counts = { snap: 0, markerdrag: 0 };
+    cy.window().then((w) => {
+      const win = w as Win;
+      const rect = setup(win);
+      win.map.pm.setGlobalOptions({ continueDrawing: true });
+      win.map.pm.setGlobalOptions({ continueDrawing: false });
+      (rect.pm as any).applyOptions();
+      rect.on('pm:snap', () => (counts.snap += 1));
+      rect.on('pm:markerdrag', () => (counts.markerdrag += 1));
+    });
+    dragCorner();
+    cy.window().then(() => {
+      // two moves: the second lands within snap distance
+      expect(counts.markerdrag).to.eq(2);
+      expect(counts.snap).to.eq(1);
+    });
+    expectSnapped();
+  });
+});
