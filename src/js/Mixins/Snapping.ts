@@ -94,6 +94,7 @@ export interface ISnapMixin {
   _initSnappableMarkers(): void;
   _disableSnapping(): void;
   _assignEvents(markerArr: (L.Marker | L.Marker[])[]): void;
+  _unassignEvents(markerArr: NestedMarkers): void;
   _cleanupSnapping(e?: L.LeafletEvent): void;
   _handleThrottleSnapping(): void;
   _handleSnapping(
@@ -141,6 +142,9 @@ export interface ISnapMixin {
 }
 import { hasValues, prioritiseSort } from '../helpers';
 
+// markers in rings, as deep as a MultiPolygon's
+type NestedMarkers = (L.Marker | NestedMarkers)[];
+
 const SnapMixin: ISnapMixin & ThisType<SnapMixinContext & ISnapMixin> = {
   _initSnappableMarkers() {
     this.options.snapDistance = this.options.snapDistance || 30;
@@ -171,6 +175,18 @@ const SnapMixin: ISnapMixin & ThisType<SnapMixinContext & ISnapMixin> = {
       // cleanup event on dragend
       marker.off('dragend', this._cleanupSnapping, this);
       marker.on('dragend', this._cleanupSnapping, this);
+    });
+  },
+  // Stops the snapping _assignEvents bound, for vertex markers that stay when
+  // snappable is turned off. dragend → _cleanupSnapping stays bound, so a
+  // drag in progress still clears its snap state when it ends.
+  _unassignEvents(markerArr) {
+    markerArr.forEach((marker) => {
+      if (Array.isArray(marker)) {
+        this._unassignEvents(marker);
+        return;
+      }
+      marker.off('drag', this._handleSnapping, this);
     });
   },
   _cleanupSnapping(e) {

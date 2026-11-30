@@ -245,6 +245,8 @@ class EditLine extends Edit {
       this._initSnappableMarkers();
     } else {
       this._disableSnapping();
+      // the markers stay, with the snapping _initSnappableMarkers bound
+      this._unassignEvents(this._markers);
     }
   }
   _initMarkers() {

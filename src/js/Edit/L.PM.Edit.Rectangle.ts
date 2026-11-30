@@ -119,6 +119,8 @@ class EditRectangle extends EditPolygon {
       this._initSnappableMarkers();
     } else {
       this._disableSnapping();
+      // the markers stay, with the snapping _initSnappableMarkers bound
+      this._unassignEvents(this._markers);
     }
     this._addMarkerEvents();
   }
