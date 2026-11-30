@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Turning `snappable` off with `setGlobalOptions` while a line, polygon or rectangle is in edit mode now stops its vertices from snapping.
 - A rectangle's dragged corner snaps again after `setGlobalOptions` or `applyOptions` ran while it was in edit mode. Before, the corner marker snapped but the rectangle's corner stayed at the pointer.
 - `setLang(lang, override, fallback)` no longer overwrites the fallback language with the override, so switching back to the fallback shows its built-in text.
 - `setGlobalOptions` replaces array options such as `snappingOrder` instead of merging them index by index.
