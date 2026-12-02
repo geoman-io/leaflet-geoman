@@ -92,6 +92,7 @@ class EditCircleMarker extends Edit {
   declare _map: ExtendedMap;
   declare _enabled: boolean;
   declare _layerEdited?: boolean;
+  declare _layerDragged?: boolean;
   declare _helperLayers: ExtendedFeatureGroup;
   declare _markers: ExtendedMarker[];
   declare _centerMarker: ExtendedMarker;
@@ -188,6 +189,8 @@ class EditCircleMarker extends Edit {
       return;
     }
 
+    // disableLayerDrag fires pm:update for a drag itself
+    const layerDragged = this._layerDragged;
     // disable dragging of non-editable circle
     if (this.layerDragEnabled()) {
       this.disableLayerDrag();
@@ -207,7 +210,7 @@ class EditCircleMarker extends Edit {
 
     this._layer.off('remove', this.disable, this);
 
-    if (this._layerEdited) {
+    if (this._layerEdited && !layerDragged) {
       this._fireUpdate();
     }
     this._layerEdited = false;

@@ -247,6 +247,7 @@ class EditText extends Edit {
         this._removeFocus();
         this._fireTextBlur();
         if (this._focusText !== this.getText()) {
+          this._fireChange(this._layer.getLatLng(), 'Edit');
           this._fireEdit();
           this._layerEdited = true;
         }
