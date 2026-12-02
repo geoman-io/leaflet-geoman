@@ -429,4 +429,57 @@ describe('unstable entry', () => {
       expect(markers()).to.equal(1);
     });
   });
+
+  it('runs init hooks once for each map.pm, on init and on reInitLayer', () => {
+    load().then(({ unstable, L, map: existing }: any) => {
+      const { PM } = unstable;
+      const doc = existing.getContainer().ownerDocument;
+      const newMap = (options?: object) => {
+        const el = doc.createElement('div');
+        doc.body.appendChild(el);
+        return new L.Map(el, options);
+      };
+      const log: string[] = [];
+      const seen: any[] = [];
+      const proto = unstable.Map.prototype;
+      const setGlobalOptions = proto.setGlobalOptions;
+      proto.setGlobalOptions = function (o: object) {
+        log.push('setGlobalOptions');
+        return setGlobalOptions.call(this, o);
+      };
+      unstable.Map.unstable_addInitHook((pm: any) => {
+        log.push('hook');
+        expect(pm).to.be.instanceOf(unstable.Map);
+        expect(pm.map.pm, 'map.pm is assigned').to.equal(pm);
+        seen.push(pm);
+      });
+      unstable.Map.unstable_addInitHook(() => log.push('second'));
+
+      // the map's own init: after Geoman's setGlobalOptions({})
+      const initMap = newMap();
+      expect(log).to.deep.equal(['setGlobalOptions', 'hook', 'second']);
+      expect(seen).to.deep.equal([initMap.pm]);
+      // a map that existed before the hook was added is not passed
+      expect(seen).not.to.include(existing.pm);
+
+      // ignored maps get no pm and no call
+      log.length = 0;
+      newMap({ pmIgnore: true });
+      expect(log).to.deep.equal([]);
+
+      // opt-in: pm created late by reInitLayer, once
+      PM.setOptIn(true);
+      const lateMap = newMap();
+      expect(lateMap.pm).to.equal(undefined);
+      expect(log).to.deep.equal([]);
+      lateMap.options.pmIgnore = false;
+      PM.reInitLayer(lateMap);
+      expect(log).to.deep.equal(['hook', 'second']);
+      expect(seen).to.deep.equal([initMap.pm, lateMap.pm]);
+      PM.reInitLayer(lateMap);
+      expect(log, 'an existing pm is kept').to.deep.equal(['hook', 'second']);
+      PM.setOptIn(false);
+      proto.setGlobalOptions = setGlobalOptions;
+    });
+  });
 });
