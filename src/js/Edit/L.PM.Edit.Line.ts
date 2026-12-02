@@ -597,6 +597,9 @@ class EditLine extends Edit {
 
       // re-enable markers for the new coords
       this._initMarkers();
+      if (this.options.snappable) {
+        this._initSnappableMarkers();
+      }
     }
     // A reset removal fires pm:layerreset, like a reset move. markerEvent is
     // pm:vertexremoved (its `marker` is the removed one), not a marker's
@@ -759,6 +762,9 @@ class EditLine extends Edit {
 
       // re-enable editing so unnecessary markers are removed
       this._initMarkers();
+      if (this.options.snappable) {
+        this._initSnappableMarkers();
+      }
       layerRemoved = true;
     }
 
@@ -1002,6 +1008,9 @@ class EditLine extends Edit {
       this._layer.setLatLngs(this._coordsBeforeEdit!);
       // re-enable markers for the new coords
       this._initMarkers();
+      if (this.options.snappable) {
+        this._initSnappableMarkers();
+      }
       // check for selfintersection again (mainly to reset the style)
       this._handleLayerStyle();
       return;
