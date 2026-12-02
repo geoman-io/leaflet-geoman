@@ -24,7 +24,7 @@ interface LeafletPM {
   reInitLayer: (layer: PMLayer) => void;
 }
 import { version } from '../../package.json';
-import Map from './L.PM.Map';
+import Map, { runMapInitHooks } from './L.PM.Map';
 import Toolbar from './Toolbar/L.PM.Toolbar';
 import Draw from './Draw/L.PM.Draw';
 import DrawTool from './Draw/L.PM.DrawTool';
@@ -71,6 +71,7 @@ export const PM: LeafletPM = {
 
       if (this.pm) {
         (this.pm as InstanceType<typeof Map>).setGlobalOptions({});
+        runMapInitHooks(this.pm as InstanceType<typeof Map>);
       }
     }
 
@@ -215,6 +216,7 @@ export const PM: LeafletPM = {
       // pmIgnore is true
     } else if (layer instanceof L.Map) {
       layer.pm = new PM.Map(layer) as unknown as typeof layer.pm;
+      runMapInitHooks(layer.pm as unknown as InstanceType<typeof Map>);
     } else if (layer instanceof L.Marker) {
       if (layer.options.textMarker) {
         layer.pm = new PM.Edit.Text(layer) as unknown as typeof layer.pm;

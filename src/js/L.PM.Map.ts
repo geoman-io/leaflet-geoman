@@ -112,7 +112,26 @@ export type UnstableVertexResolver = {
 
 const copyLatLng = (l: L.LatLng) => new L.LatLng(l.lat, l.lng, l.alt);
 
+const initHooks: ((pm: Map) => void)[] = [];
+
+// Called by PM once a map's `pm` is set up, on each path that creates it.
+export function runMapInitHooks(pm: Map) {
+  initHooks.forEach((hook) => hook(pm));
+}
+
 class Map {
+  /**
+   * Runs `hook` for each `map.pm` Geoman creates from then on, whether the
+   * map's own init or `L.PM.reInitLayer(map)` creates it, in the order added.
+   * It runs once `map.pm` is assigned and set up: on the map's init after
+   * Geoman's `setGlobalOptions({})`, as an `L.Map` init hook added after
+   * Geoman's would, and in `reInitLayer` straight after `map.pm` is created.
+   * Maps whose `pm` already exists are not passed. For @geoman-io packages,
+   * through ./unstable.
+   */
+  static unstable_addInitHook(hook: (pm: Map) => void) {
+    initHooks.push(hook);
+  }
   declare map: L.Map & { pm: Map };
   declare Draw: Draw;
   declare Toolbar: Toolbar;

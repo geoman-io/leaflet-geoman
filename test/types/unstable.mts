@@ -14,6 +14,7 @@ import {
   registerButtonName,
   type UnstableChange,
   type UnstableValidator,
+  Map as GeomanMap,
 } from '@geoman-io/leaflet-geoman-free/unstable';
 
 const enabled: boolean = new L.Map('other').pm.globalDrawModeEnabled();
@@ -100,6 +101,10 @@ void cutTarget;
 const markerFilter: UnstableMarkerFilter = (pm, markers: L.Marker[]) =>
   markers.slice(1);
 EditLine.unstable_addMarkerFilter(markerFilter);
+GeomanMap.unstable_addInitHook((pm: GeomanMap) => {
+  const container: HTMLElement = pm.map.getContainer();
+  void container;
+});
 const disableMode: () => void = map.pm.unstable_registerMode('probe', {
   enabled: () => false,
   disable() {},
