@@ -171,6 +171,17 @@ const buttonDefiners: ButtonDefiner[] = [];
 const toggleResolvers: ToggleResolver[] = [];
 const buttonFilters: ButtonFilter[] = [];
 
+// A toolbar API call that can't go on fires `pm:error` on the map, then
+// throws, as Leaflet-Geoman Pro 2.x did.
+function fail(map: L.Map, message: string): never {
+  PM.Utils._fireEvent(map, 'pm:error', {
+    payload: undefined,
+    message,
+    source: 'Toolbar',
+  });
+  throw new TypeError(message);
+}
+
 class Toolbar {
   /**
    * Adds buttons after the built-in ones each time a toolbar defines its
@@ -760,7 +771,7 @@ class Toolbar {
     options: string | CustomControlOptions
   ) {
     if (!options) {
-      throw new TypeError('Button has no name');
+      fail(this.map, 'Button has no name');
     } else if (typeof options !== 'object') {
       // if only the name is passed and no options object
       options = { name: options };
@@ -769,11 +780,11 @@ class Toolbar {
     const instance = this._btnNameMapping(copyInstance);
 
     if (!options.name) {
-      throw new TypeError('Button has no name');
+      fail(this.map, 'Button has no name');
     }
 
     if (this.buttons[options.name]) {
-      throw new TypeError('Button with this name already exists');
+      fail(this.map, 'Button with this name already exists');
     }
     const drawInstance = this.map.pm.Draw.createNewDrawInstance(
       options.name,
@@ -787,11 +798,11 @@ class Toolbar {
   }
   createCustomControl(options: CustomControlOptions) {
     if (!options.name) {
-      throw new TypeError('Button has no name');
+      fail(this.map, 'Button has no name');
     }
 
     if (this.buttons[options.name]) {
-      throw new TypeError('Button with this name already exists');
+      fail(this.map, 'Button with this name already exists');
     }
     if (!options.onClick) {
       options.onClick = () => {};
@@ -946,14 +957,14 @@ class Toolbar {
     const btnName = this._btnNameMapping(name);
 
     if (!btnName) {
-      throw new TypeError('No name passed');
+      fail(this.map, 'No name passed');
     }
     if (!actions) {
-      throw new TypeError('No actions passed');
+      fail(this.map, 'No actions passed');
     }
 
     if (!this.buttons[btnName]) {
-      throw new TypeError('Button with this name not exists');
+      fail(this.map, 'Button with this name not exists');
     }
     this.buttons[btnName]._button.actions = actions;
     this.changeControlOrder();
