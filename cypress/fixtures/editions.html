@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <body>
+    <div id="map" style="height: 300px"></div>
+    <script type="importmap">
+      { "imports": { "leaflet": "/node_modules/leaflet/dist/leaflet.js" } }
+    </script>
+    <script type="module">
+      // Loads copies of Geoman in the order ?load= names them, then creates
+      // a map. "free" and "free-again" are two copies of the main entry;
+      // "pro" is the ./unstable bundle identifying itself as Pro, as
+      // Leaflet-Geoman Pro does with the copy of Free it bundles.
+      const L = await import('leaflet');
+      const order = new URLSearchParams(location.search).get('load').split(',');
+      const copies = {};
+      for (const name of order) {
+        if (name === 'pro') {
+          const { PM } = await import('/cypress/fixtures/unstable-bundle.js');
+          PM.edition = 'pro';
+          PM.version = '9.9.9-pro';
+          copies.pro = PM;
+        } else {
+          copies[name] = (
+            await import(`/dist/leaflet-geoman.js?copy=${name}`)
+          ).PM;
+        }
+      }
+      let map, error;
+      try {
+        map = new L.Map('map');
+      } catch (e) {
+        error = e.message;
+      }
+      window.geoman = { L, copies, map, error };
+    </script>
+  </body>
+</html>

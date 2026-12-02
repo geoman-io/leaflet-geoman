@@ -56,6 +56,10 @@ type ProCancelHandler = PM.CancelEventHandler;
 PM.setOptIn(false);
 const version: string = PM.version;
 void version;
+const edition: 'free' | 'pro' = PM.edition;
+const freeVersion: string = PM.freeVersion;
+void edition;
+void freeVersion;
 map.on('pm:drawstart', (event) => {
   const shape: string = event.shape;
   void shape;

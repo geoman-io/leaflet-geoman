@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Loading Leaflet-Geoman Free and Pro on one page now throws when a map is created, with an error naming both editions and their versions, in either load order. Loading the same edition twice still works. New: `L.PM.edition` (`'free'` or `'pro'`) and `L.PM.freeVersion`, the version of Free a build contains; in Pro, `L.PM.version` is Pro's version.
 - The types no longer declare Leaflet-Geoman Pro's options, methods and events, such as `measurements`, `pinning`, `enableGlobalSplitMode()`, `pm.enableScale()` and `pm:union`; Pro's own types add them. In development builds, passing a Pro-only option to Free now warns that Free does not use it, and the translations no longer contain Pro's texts. The toolbar's default options no longer include `snappingOption` (`map.pm.Toolbar.options.snappingOption` was `true` and is now `undefined`); Free has no snapping button. New for `@geoman-io` packages, without a semver guarantee: `addKnownOptions(keys)` from `./unstable`, so an extension's own option keys don't warn.
 - `pm:layerreset` now fires when a vertex removal is reverted because it would make the layer self-intersect (`allowSelfIntersection: false`), as it already did for a reverted vertex move.
 - The bundles embed only the package version instead of the whole `package.json` (about 3 KB smaller minified, 1 KB gzipped).
