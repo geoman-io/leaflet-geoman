@@ -282,6 +282,31 @@ describe('Options', () => {
     });
   });
 
+  // Through an import map, without a bundler, `process` is undefined
+  [
+    ['leaflet-geoman.js', 'free', 1],
+    ['leaflet-geoman.min.js', 'min', 0],
+  ].forEach(([file, load, warnings]) => {
+    it(`warns ${warnings} times for an unknown option in the ES module's ${file} without a bundler`, () => {
+      cy.visit(`/cypress/fixtures/editions.html?load=${load}`);
+      cy.window()
+        .its('geoman')
+        .then(({ map, error }: any) => {
+          expect(error).to.equal(undefined);
+          const warn = cy.spy(
+            map.getContainer().ownerDocument.defaultView.console,
+            'warn'
+          );
+          map.pm.setGlobalOptions({ importMapProbeKey: 1 } as never);
+          expect(
+            (map.pm.getGlobalOptions() as Record<string, unknown>)
+              .importMapProbeKey
+          ).to.equal(1);
+          expect(warn.callCount).to.equal(warnings);
+        });
+    });
+  });
+
   it('applies enableGlobalEditMode options over a layer own options until the next enable', () => {
     cy.window().then(({ map, L }) => {
       const own = new L.Marker(map.getCenter()).addTo(map);

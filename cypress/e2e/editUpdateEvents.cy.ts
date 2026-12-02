@@ -62,6 +62,53 @@ describe('edit events', () => {
     });
   });
 
+  it('Marker: a drag in global drag mode alone fires one pm:update', () => {
+    const updates: string[] = [];
+    let layer: any;
+    cy.window().then((w) => {
+      const win = w as Win;
+      layer = cases[0][1](win);
+      layer.on('pm:update', (e: any) => updates.push(e.source));
+      win.map.pm.enableGlobalDragMode();
+      const c = win.map.getContainer();
+      layer._icon.dispatchEvent(pointer(win, 'pointerdown', 300, 198));
+      c.dispatchEvent(pointer(win, 'pointermove', 320, 208));
+      c.dispatchEvent(pointer(win, 'pointerup', 320, 208));
+    });
+    cy.wait(50);
+    cy.window().then((w) => {
+      const win = w as Win;
+      const after = win.map.latLngToContainerPoint(layer.getLatLng());
+      expect(Math.round(after.x), 'dragged').to.eq(320);
+      win.map.pm.disableGlobalDragMode();
+      expect(updates).to.deep.eq(['Edit']);
+    });
+  });
+
+  it('Text: pm:change fires before pm:edit when a changed text loses focus', () => {
+    const events: string[] = [];
+    let text: any;
+    cy.window().then((w) => {
+      const win = w as Win;
+      text = new win.L.Marker(win.map.containerPointToLatLng([300, 200]), {
+        textMarker: true,
+        text: 'Hello',
+      }).addTo(win.map);
+      ['pm:change', 'pm:edit'].forEach((type) =>
+        text.on(type, (e: any) => events.push(`${type} ${e.shape}`))
+      );
+      text.pm.enable();
+      text.pm.focus();
+    });
+    cy.window().then(() => {
+      cy.get(text.pm.getElement()).type('!');
+    });
+    cy.window().then(() => {
+      text.pm.blur();
+      expect(events).to.deep.eq(['pm:change Text', 'pm:edit Text']);
+    });
+  });
+
   it('Text: a changed text fires pm:change once when it loses focus', () => {
     const changes: L.LatLng[] = [];
     let text: any;

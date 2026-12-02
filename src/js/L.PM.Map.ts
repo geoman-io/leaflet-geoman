@@ -126,7 +126,9 @@ class Map {
    * It runs once `map.pm` is assigned and set up: on the map's init after
    * Geoman's `setGlobalOptions({})`, as an `L.Map` init hook added after
    * Geoman's would, and in `reInitLayer` straight after `map.pm` is created.
-   * Maps whose `pm` already exists are not passed. For @geoman-io packages,
+   * Maps whose `pm` already exists are not passed. A hook must not throw: an
+   * error skips the hooks after it and is thrown from `new L.Map()` or
+   * `reInitLayer`. For @geoman-io packages,
    * through ./unstable.
    */
   static unstable_addInitHook(hook: (pm: Map) => void) {

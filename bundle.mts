@@ -189,11 +189,14 @@ if (process.env.DEV) {
   // Build the non-minified bundle (leaflet-geoman.js + leaflet-geoman.css)
   await esbuild.build({ ...buildOptions, minify: false, plugins });
 
-  // Build the minified bundle (leaflet-geoman.min.js)
+  // Build the minified bundle (leaflet-geoman.min.js). It is not in the
+  // package's exports, so only pages that load it by URL, such as through an
+  // import map, use it: built as production, like the script build's .min.js.
   await esbuild.build({
     ...buildOptions,
     minify: true,
     outfile: './dist/leaflet-geoman.min.js',
+    define: { 'process.env.NODE_ENV': '"production"' },
     plugins,
   });
 

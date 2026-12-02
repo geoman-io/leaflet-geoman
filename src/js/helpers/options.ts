@@ -151,9 +151,9 @@ function isDefaultOption(key: string): boolean {
 }
 
 // Warnings are for development builds only. App bundlers replace
-// process.env.NODE_ENV in the ES module; the script build's .min.js is built
-// as production and its .js as development. Without a bundler `process` is
-// undefined, which counts as development.
+// process.env.NODE_ENV in the ES module; both .min.js files are built as
+// production and the script build's .js as development. Without a bundler
+// `process` is undefined in leaflet-geoman.js, which counts as development.
 declare const process: { env: { NODE_ENV?: string } };
 
 function isDevelopment(): boolean {

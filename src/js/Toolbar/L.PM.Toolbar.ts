@@ -1,6 +1,5 @@
 import * as L from 'leaflet';
 import { defineOptions } from '../helpers/classes';
-import { PM } from '../PM';
 import type { PM as PMTypes } from '../../../leaflet-geoman';
 import type { IPMButton } from './L.Controls';
 
@@ -144,7 +143,7 @@ type ToolbarWithContainers = Toolbar & {
 };
 import PMButton, { controlPosition } from './L.Controls';
 
-import { getTranslation, shapeButtonNames } from '../helpers';
+import { fireError, getTranslation, shapeButtonNames } from '../helpers';
 
 const optionText = (value: unknown): string => {
   if (typeof value === 'string') return value;
@@ -174,11 +173,7 @@ const buttonFilters: ButtonFilter[] = [];
 // A toolbar API call that can't go on fires `pm:error` on the map, then
 // throws, as Leaflet-Geoman Pro 2.x did.
 function fail(map: L.Map, message: string): never {
-  PM.Utils._fireEvent(map, 'pm:error', {
-    payload: undefined,
-    message,
-    source: 'Toolbar',
-  });
+  fireError(map, 'Toolbar', message);
   throw new TypeError(message);
 }
 

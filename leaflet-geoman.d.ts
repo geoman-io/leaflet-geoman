@@ -262,6 +262,7 @@ export declare namespace PM {
   class Translations {
     tooltips?: {
       placeMarker?: string;
+      placeMarkerTouch?: string;
       firstVertex?: string;
       continueLine?: string;
       finishLine?: string;
