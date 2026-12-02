@@ -1,0 +1,92 @@
+// Turning edit mode off after a drag fires one pm:update, and a text whose
+// content changed fires pm:change when it loses focus, as in Leaflet-Geoman
+// Pro 2.x.
+type Win = Cypress.AUTWindow;
+
+function pointer(win: Win, type: string, x: number, y: number) {
+  const rect = win.map.getContainer().getBoundingClientRect();
+  return new win.PointerEvent(type, {
+    clientX: rect.left + x,
+    clientY: rect.top + y,
+    button: 0,
+    buttons: type === 'pointerup' ? 0 : 1,
+    pointerId: 1,
+    isPrimary: true,
+    bubbles: true,
+    cancelable: true,
+  });
+}
+
+describe('edit events', () => {
+  const cases: [string, (win: Win) => L.Layer, (l: L.Layer) => Element][] = [
+    [
+      'Marker',
+      (win) =>
+        new win.L.Marker(win.map.containerPointToLatLng([300, 200])).addTo(
+          win.map
+        ),
+      (l) => (l as unknown as { _icon: Element })._icon,
+    ],
+    [
+      'CircleMarker',
+      (win) =>
+        new win.L.CircleMarker(
+          win.map.containerPointToLatLng([300, 200])
+        ).addTo(win.map),
+      (l) => (l as unknown as { _path: Element })._path,
+    ],
+  ];
+
+  cases.forEach(([name, make, element]) => {
+    it(`${name}: turning edit mode off after a drag fires one pm:update`, () => {
+      const updates: string[] = [];
+      let layer: any;
+      cy.window().then((w) => {
+        const win = w as Win;
+        layer = make(win);
+        layer.on('pm:update', (e: any) => updates.push(e.source));
+        layer.pm.enable();
+        const c = win.map.getContainer();
+        element(layer).dispatchEvent(pointer(win, 'pointerdown', 300, 198));
+        c.dispatchEvent(pointer(win, 'pointermove', 320, 208));
+        c.dispatchEvent(pointer(win, 'pointerup', 320, 208));
+      });
+      // pm:dragend and pm:edit fire 10 ms after the release
+      cy.wait(50);
+      cy.window().then((w) => {
+        const after = (w as Win).map.latLngToContainerPoint(layer.getLatLng());
+        expect(Math.round(after.x), 'dragged').to.eq(320);
+        layer.pm.disable();
+        expect(updates).to.deep.eq(['Edit']);
+      });
+    });
+  });
+
+  it('Text: a changed text fires pm:change once when it loses focus', () => {
+    const changes: L.LatLng[] = [];
+    let text: any;
+    cy.window().then((w) => {
+      const win = w as Win;
+      text = new win.L.Marker(win.map.containerPointToLatLng([300, 200]), {
+        textMarker: true,
+        text: 'Hello',
+      }).addTo(win.map);
+      text.on('pm:change', (e: any) => changes.push(e.latlngs));
+      text.pm.enable();
+      // focus and blur without a change fire nothing
+      text.pm.focus();
+      text.pm.blur();
+      expect(changes).to.have.length(0);
+      text.pm.focus();
+    });
+    cy.window().then(() => {
+      cy.get(text.pm.getElement()).type(' World');
+    });
+    cy.window().then(() => {
+      expect(changes, 'while typing').to.have.length(0);
+      text.pm.blur();
+      expect(changes).to.have.length(1);
+      expect(changes[0]).to.deep.eq(text.getLatLng());
+    });
+  });
+});
