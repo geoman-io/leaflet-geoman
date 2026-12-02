@@ -28,22 +28,7 @@
     "cutButton": "Слооптун башын кесүү",
     "deleteButton": "Слооптун өчүрүү",
     "drawCircleMarkerButton": "Дайынды маркерди чизуу",
-    "snappingButton": "Башка слооптордун жана вертекстердин арасына чекилдөө",
-    "pinningButton": "Бөлүшкөн вертекстерди бирге тутуштуруу",
     "rotateButton": "Слооптун өзгөртүү",
-    "drawTextButton": "Текст чизуу",
-    "scaleButton": "Слооптун өлчөмүн өзгөртүү",
-    "autoTracingButton": "Автоматтык тизмеги чизуу"
-  },
-  "measurements": {
-    "totalLength": "Узундук",
-    "segmentLength": "Сегмент узундугу",
-    "area": "Аймак",
-    "radius": "Радиус",
-    "perimeter": "Периметр",
-    "height": "Диаметр",
-    "width": "Кенчилик",
-    "coordinates": "Координаттар",
-    "coordinatesMarker": "Маркердин координаттары"
+    "drawTextButton": "Текст чизуу"
   }
 }

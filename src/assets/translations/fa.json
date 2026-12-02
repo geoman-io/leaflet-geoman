@@ -28,22 +28,7 @@
     "cutButton": "برش لایه‌ها",
     "deleteButton": "حذف لایه‌ها",
     "drawCircleMarkerButton": "رسم نشان دایره",
-    "snappingButton": "نشانگر را به لایه‌ها و رئوس دیگر بکشید",
-    "pinningButton": "رئوس مشترک را با هم پین کنید",
     "rotateButton": "چرخش لایه",
-    "drawTextButton": "رسم متن",
-    "scaleButton": "مقیاس‌گذاری",
-    "autoTracingButton": "ردیاب خودکار"
-  },
-  "measurements": {
-    "totalLength": "طول",
-    "segmentLength": "طول بخش",
-    "area": "ناحیه",
-    "radius": "شعاع",
-    "perimeter": "محیط",
-    "height": "ارتفاع",
-    "width": "عرض",
-    "coordinates": "موقعیت",
-    "coordinatesMarker": "موقعیت نشان"
+    "drawTextButton": "رسم متن"
   }
 }

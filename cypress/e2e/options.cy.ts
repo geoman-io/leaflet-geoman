@@ -34,7 +34,6 @@ describe('Options', () => {
 
     cy.window().then(({ map }) => {
       map.pm.setGlobalOptions({
-        pinning: false,
         snappable: false,
       });
     });
@@ -45,7 +44,6 @@ describe('Options', () => {
 
     cy.window().then(({ map }) => {
       map.pm.setGlobalOptions({
-        pinning: true,
         snappable: true,
       });
     });

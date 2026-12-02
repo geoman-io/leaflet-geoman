@@ -27,8 +27,6 @@
     "cutButton": "Вирізати шари",
     "deleteButton": "Видалити шари",
     "drawCircleMarkerButton": "Малювати круговий маркер",
-    "snappingButton": "Прив’язати перетягнутий маркер до інших шарів та вершин",
-    "pinningButton": "Зв'язати спільні вершини разом",
     "rotateButton": "Повернути шар"
   }
 }

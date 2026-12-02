@@ -28,8 +28,6 @@
     "cutButton": "레이어 자르기",
     "deleteButton": "레이어 제거하기",
     "drawCircleMarkerButton": "원 마커 그리기",
-    "snappingButton": "잡아끈 마커를 다른 레이어 및 꼭지점에 들러붙게 하기",
-    "pinningButton": "공유 꼭지점을 함께 찍기",
     "rotateButton": "레이어 회전하기",
     "drawTextButton": "텍스트 그리기"
   }

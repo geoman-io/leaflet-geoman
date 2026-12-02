@@ -27,8 +27,6 @@
     "cutButton": "Klipp i Lager",
     "deleteButton": "Ta bort Lager",
     "drawCircleMarkerButton": "Rita Cirkelmarkör",
-    "snappingButton": "Snäpp dra markören till andra lager och hörn",
-    "pinningButton": "Fäst delade hörn tillsammans",
     "rotateButton": "Rotera lagret"
   }
 }

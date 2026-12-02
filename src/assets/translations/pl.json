@@ -28,22 +28,7 @@
     "cutButton": "Wytnij warstwy",
     "deleteButton": "Usuń warstwy",
     "drawCircleMarkerButton": "Rysuj znacznik okrągły",
-    "snappingButton": "Przyciągnij przenoszony znacznik do innych warstw i wierzchołków",
-    "pinningButton": "Przypnij wspólne wierzchołki razem",
     "rotateButton": "Obróć warstwy",
-    "drawTextButton": "Rysuj tekst",
-    "scaleButton": "Skaluj warstwy",
-    "autoTracingButton": "Automatyczne śledzenie linii"
-  },
-  "measurements": {
-    "totalLength": "Długość",
-    "segmentLength": "Długość odcinka",
-    "area": "Obszar",
-    "radius": "Promień",
-    "perimeter": "Obwód",
-    "height": "Wysokość",
-    "width": "Szerokość",
-    "coordinates": "Pozycja",
-    "coordinatesMarker": "Znacznik pozycji"
+    "drawTextButton": "Rysuj tekst"
   }
 }

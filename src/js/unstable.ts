@@ -51,6 +51,9 @@ export { EditText } from './Edit/L.PM.Edit.Text';
 export { applyMixins, defineOptions } from './helpers/classes';
 export type { MixinMembers } from './helpers/classes';
 
+// Registers option keys an extension reads, so they don't warn as unknown
+export { addKnownOptions } from './helpers/options';
+
 // Geometry helpers that extensions would otherwise copy
 export {
   addTranslations,

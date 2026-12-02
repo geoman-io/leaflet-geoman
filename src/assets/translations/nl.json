@@ -27,8 +27,6 @@
     "cutButton": "Knip",
     "deleteButton": "Verwijder",
     "drawCircleMarkerButton": "Plaats Marker",
-    "snappingButton": "Snap gesleepte marker naar andere lagen en hoekpunten",
-    "pinningButton": "Speld gedeelde hoekpunten samen",
     "rotateButton": "Laag roteren"
   }
 }

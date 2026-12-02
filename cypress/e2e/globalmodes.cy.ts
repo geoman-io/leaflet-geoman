@@ -95,7 +95,6 @@ describe('Modes', () => {
     cy.window().then(({ map }) => {
       map.pm.setGlobalOptions({
         limitMarkersToCount: 3,
-        limitMarkersToViewport: true,
       });
     });
 
@@ -116,7 +115,6 @@ describe('Modes', () => {
     cy.window().then(({ map }) => {
       map.pm.setGlobalOptions({
         limitMarkersToCount: 3,
-        limitMarkersToViewport: true,
       });
     });
 
