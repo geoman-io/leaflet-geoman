@@ -1005,7 +1005,16 @@ class EditLine extends Edit {
       this.hasSelfIntersection() &&
       this._markerAllowedToDrag === false
     ) {
+      // The rebuild below drops the dragged marker, which then gets no
+      // dragend, so end its drag here as _onMarkerDragEnd would. This runs on
+      // the first move, before the marker's drag → _handleSnapping, so
+      // unbinding that leaves no snap state to clean up.
+      this._unassignEvents([marker]);
+      this._preventRenderingMarkers(false);
+      this._fireMarkerDragEnd(e, indexPath, true);
+
       this._layer.setLatLngs(this._coordsBeforeEdit!);
+      this._coordsBeforeEdit = null;
       // re-enable markers for the new coords
       this._initMarkers();
       if (this.options.snappable) {
@@ -1013,6 +1022,7 @@ class EditLine extends Edit {
       }
       // check for selfintersection again (mainly to reset the style)
       this._handleLayerStyle();
+      this._fireLayerReset(e, indexPath);
       return;
     }
 
