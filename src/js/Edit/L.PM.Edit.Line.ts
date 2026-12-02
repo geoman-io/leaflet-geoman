@@ -1015,6 +1015,8 @@ class EditLine extends Edit {
 
       this._layer.setLatLngs(this._coordsBeforeEdit!);
       this._coordsBeforeEdit = null;
+      // the drag is over; the next dragstart sets this again
+      this._markerAllowedToDrag = null;
       // re-enable markers for the new coords
       this._initMarkers();
       if (this.options.snappable) {

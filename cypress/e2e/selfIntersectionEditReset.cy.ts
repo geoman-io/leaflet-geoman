@@ -112,5 +112,54 @@ describe('allowSelfIntersectionEdit reset during a drag', () => {
         expect(removeListeners(win), 'after disable').to.eq(listenersBefore);
       });
     });
+
+    it(`${name}: a vertex marker moved after the reset behaves as before any drag`, () => {
+      const moveTypes = [
+        ...types,
+        'pm:change',
+        'pm:markerdrag',
+        'pm:intersect',
+      ];
+      // moves the vertex at (x, y) by setLatLng, outside any drag
+      const moveVertex = (win: Win, layer: any) => {
+        const events: string[] = [];
+        const record = (e: any) => events.push(e.type);
+        moveTypes.forEach((type) => layer.on(type, record));
+        const marker = layer.pm._markers
+          .flat(Infinity)
+          .find((m: any) => m.getLatLng().equals(ll(win, [x, y])));
+        expect(marker, 'vertex marker').to.exist;
+        expect(() => marker.setLatLng(ll(win, [x + 10, y]))).not.to.throw();
+        moveTypes.forEach((type) => layer.off(type, record));
+        return { events, latlngs: JSON.stringify(layer.getLatLngs()) };
+      };
+      const options = {
+        allowSelfIntersection: false,
+        allowSelfIntersectionEdit: true,
+        snappable: true,
+      };
+      let fresh: ReturnType<typeof moveVertex>;
+      let layer: any;
+      cy.window().then((w) => {
+        const win = w as Win;
+        const control: any = make(win).addTo(win.map);
+        control.pm.enable(options);
+        fresh = moveVertex(win, control);
+        control.remove();
+        layer = make(win).addTo(win.map);
+        layer.pm.enable(options);
+      });
+      cy.get(mapSelector)
+        .trigger('pointerdown', x, y, { which: 1 })
+        .trigger('pointermove', x + 10, y, { which: 1 })
+        .trigger('pointermove', x + 20, y, { which: 1 })
+        .trigger('pointerup', x + 20, y, { which: 1 });
+      cy.window().then((w) => {
+        const after = moveVertex(w as Win, layer);
+        expect(after.events, 'events').not.to.include('pm:markerdragend');
+        expect(after.events, 'events').not.to.include('pm:layerreset');
+        expect(after, 'same as before any drag').to.deep.eq(fresh);
+      });
+    });
   });
 });
