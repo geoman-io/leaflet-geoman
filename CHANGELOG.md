@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A line's or polygon's vertices keep snapping after a vertex removal is reset (by a validator or for a self-intersection), after a hole's ring is removed, and after `allowSelfIntersectionEdit` resets a drag. Before, they stopped snapping until edit mode was turned off and on.
 - Turning `snappable` off with `setGlobalOptions` while a line, polygon or rectangle is in edit mode now stops its vertices from snapping.
 - A rectangle's dragged corner snaps again after `setGlobalOptions` or `applyOptions` ran while it was in edit mode. Before, the corner marker snapped but the rectangle's corner stayed at the pointer.
 - `setLang(lang, override, fallback)` no longer overwrites the fallback language with the override, so switching back to the fallback shows its built-in text.
