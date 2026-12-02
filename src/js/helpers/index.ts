@@ -464,3 +464,17 @@ export function toPointerEventName<T extends string | null | undefined>(
     return pointerName;
   }) as T;
 }
+
+// Fires `pm:error` on the map, with the payload shape Leaflet-Geoman Pro 2.x
+// used, before or instead of a thrown or logged error. Does nothing without
+// a map, so the caller's own error still reaches it.
+export function fireError(
+  map: L.Map | undefined,
+  source: string,
+  message: string,
+  payload?: unknown
+) {
+  if (map) {
+    PM.Utils._fireEvent(map, 'pm:error', { payload, message, source });
+  }
+}

@@ -52,7 +52,7 @@ type ExtendedFeatureGroup = L.FeatureGroup & {
 import Edit from './L.PM.Edit';
 import EditPolygon from './L.PM.Edit.Polygon';
 import { defineOptions } from '../helpers/classes';
-import { calcAngle, copyLatLngs } from '../helpers';
+import { calcAngle, copyLatLngs, fireError } from '../helpers';
 
 class EditRectangle extends EditPolygon {
   declare _layer: ExtendedRectangle;
@@ -317,6 +317,9 @@ class EditRectangle extends EditPolygon {
         marker.setLatLng(markerLatLngs[0]);
       });
     } else if (!markerLatLngs || !markerLatLngs.length) {
+      fireError(this._map, 'Rectangle', 'The layer has no LatLngs', {
+        layer: this._layer,
+      });
       console.error('The layer has no LatLngs');
     } else {
       const correctIndex = markerLatLngs.findIndex((latlng: L.LatLng) =>

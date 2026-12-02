@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `pm:error` now also fires on the map, as in Leaflet-Geoman Pro 2.x, before `enableDraw()` without a shape and `createNewDrawInstance` with a taken name or unknown class throw (source `Draw`), next to the console error for a polygon Cut can't intersect (source `Cut`) and for a Rectangle with no LatLngs (source `Rectangle`, payload `{ layer }`), and before `focus()` or `blur()` on a Text that is not enabled throws (source `Text`, payload `{ layer }`). The thrown and logged errors are unchanged.
 - Turning edit mode off after dragging a Marker or CircleMarker now fires `pm:update` once instead of twice, as Leaflet-Geoman Pro 2.x does.
 - A Text layer whose text changed now fires `pm:change` (with its `latlngs`) when it loses focus, before `pm:edit`, as Leaflet-Geoman Pro 2.x does.
 - The toolbar now fires `pm:error` on the map, with `source: 'Toolbar'`, `message` and `payload`, before `copyDrawControl`, `createCustomControl` or `changeActionsOfControl` throws, as Leaflet-Geoman Pro 2.x did. The thrown errors are unchanged.
