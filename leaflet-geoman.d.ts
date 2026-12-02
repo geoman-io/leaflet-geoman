@@ -134,7 +134,7 @@ export declare namespace PM {
   /** The version of this edition: Leaflet-Geoman Free's, or Pro's in Leaflet-Geoman Pro. */
   export const version: string;
 
-  /** Which edition this is. Loading both editions on one page throws when a map is created. */
+  /** Which edition this is. Loading both editions for the same Leaflet throws when a map gets `pm`. */
   export const edition: 'free' | 'pro';
 
   /** The version of Leaflet-Geoman Free this build contains. Equals `version` in Free. */

@@ -32,18 +32,19 @@ const EDITION_NAMES: Record<Edition, string> = {
   free: 'Leaflet-Geoman Free',
   pro: 'Leaflet-Geoman Pro',
 };
-// Every copy of Geoman on the page, of either edition and from any bundle,
-// so that a map can tell when Free and Pro are both loaded.
+// Every copy of Geoman that hooks this Leaflet, of either edition and from
+// any bundle. Kept on Leaflet's Map, so copies that hook another Leaflet on
+// the same page, such as a separately bundled app's, don't count.
 const COPIES = Symbol.for('@geoman-io/leaflet-geoman/copies');
 function copies(): LeafletPM[] {
-  const page = globalThis as { [COPIES]?: LeafletPM[] };
-  return (page[COPIES] ??= []);
+  const LeafletMap = L.Map as unknown as { [COPIES]?: LeafletPM[] };
+  return (LeafletMap[COPIES] ??= []);
 }
 
-// Each edition replaces the other's `pm` on every map and layer, so both on
-// one page fail in ways that don't name the cause. Checked when a map is
-// created rather than on load, because Pro identifies itself after its copy
-// of Free has loaded. Copies of one edition are fine.
+// Each edition replaces the other's `pm` on every map and layer of the
+// Leaflet both hook, so they fail in ways that don't name the cause. Checked
+// when a map gets `pm` rather than on load, because Pro identifies itself
+// after its copy of Free has loaded. Copies of one edition are fine.
 function checkEditions() {
   const all = copies();
   const loaded = (['free', 'pro'] as const)
@@ -54,7 +55,7 @@ function checkEditions() {
       (copy) => `${EDITION_NAMES[copy.edition]} ${copy.version}`
     );
     throw new Error(
-      `Leaflet-Geoman: ${names.join(' and ')} are both loaded on this page. Load only Leaflet-Geoman Pro, which includes Free.`
+      `Leaflet-Geoman: ${names.join(' and ')} are both loaded for the same Leaflet. Load only Leaflet-Geoman Pro, which includes Free, then reload the page.`
     );
   }
 }
@@ -256,6 +257,7 @@ export const PM: LeafletPM = {
     } else if (layer.options.pmIgnore) {
       // pmIgnore is true
     } else if (layer instanceof L.Map) {
+      checkEditions();
       layer.pm = new PM.Map(layer) as unknown as typeof layer.pm;
       runMapInitHooks(layer.pm as unknown as InstanceType<typeof Map>);
     } else if (layer instanceof L.Marker) {
