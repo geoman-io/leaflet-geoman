@@ -10,7 +10,7 @@ import type DrawCircle from './L.PM.Draw.Circle';
 import type DrawCut from './L.PM.Draw.Cut';
 import type DrawText from './L.PM.Draw.Text';
 import { checkOptions } from '../helpers/options';
-import { shapeOfButtonName } from '../helpers';
+import { fireError, shapeOfButtonName } from '../helpers';
 
 import type { DrawOptions } from '../../types/options';
 export type { DrawOptions } from '../../types/options';
@@ -86,11 +86,11 @@ class Draw {
   }
   enable(shape: string, options?: DrawOptions) {
     if (!shape) {
-      throw new Error(
-        `Error: Please pass a shape as a parameter. Possible shapes are: ${this.getShapes().join(
-          ','
-        )}`
-      );
+      const message = `Error: Please pass a shape as a parameter. Possible shapes are: ${this.getShapes().join(
+        ','
+      )}`;
+      fireError(this._map, 'Draw', message);
+      throw new Error(message);
     }
 
     // disable drawing for all shapes
@@ -127,10 +127,12 @@ class Draw {
   createNewDrawInstance(name: string, jsClass: string) {
     const instance = this._getShapeFromBtnName(jsClass);
     if (tools(this)[name]) {
+      fireError(this._map, 'Draw', 'Draw Type already exists');
       throw new TypeError('Draw Type already exists');
     }
     const ToolClass = toolClasses()[instance];
     if (!ToolClass) {
+      fireError(this._map, 'Draw', `There is no class PM.Draw.${instance}`);
       throw new TypeError(`There is no class PM.Draw.${instance}`);
     }
     // Checked before the registry changes. A class that extends L.PM.Draw

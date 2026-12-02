@@ -47,6 +47,7 @@ interface TextEditOptions {
 
 import Edit from './L.PM.Edit';
 import { defineOptions } from '../helpers/classes';
+import { fireError } from '../helpers';
 
 const cssClassNames = (className: unknown): string[] => {
   const values = Array.isArray(className) ? className : [className];
@@ -280,6 +281,9 @@ class EditText extends Edit {
 
   focus() {
     if (!this.enabled()) {
+      fireError(this._map, 'Text', 'Layer is not enabled', {
+        layer: this._layer,
+      });
       throw new TypeError('Layer is not enabled');
     }
     this.textArea.focus();
@@ -287,6 +291,9 @@ class EditText extends Edit {
 
   blur() {
     if (!this.enabled()) {
+      fireError(this._map, 'Text', 'Layer is not enabled', {
+        layer: this._layer,
+      });
       throw new TypeError('Layer is not enabled');
     }
     this.textArea.blur();

@@ -96,7 +96,7 @@ import get from 'lodash/get';
 import Draw from './L.PM.Draw';
 import DrawPolygon from './L.PM.Draw.Polygon';
 import { defineOptions } from '../helpers/classes';
-import { isDegenerateLatLngRing } from '../helpers';
+import { fireError, isDegenerateLatLngRing } from '../helpers';
 import {
   contains,
   difference,
@@ -250,6 +250,11 @@ class DrawCut extends DrawPolygon {
           return !!intersect(layer.toGeoJSON(15), l.toGeoJSON(15));
         } catch (e) {
           if (l instanceof L.Polygon) {
+            fireError(
+              this._map,
+              'Cut',
+              "You can't cut polygons with self-intersections"
+            );
             console.error("You can't cut polygons with self-intersections");
           }
           return false;
