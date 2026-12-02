@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+  <body>
+    <div id="map" style="height: 300px"></div>
+    <div id="map2" style="height: 300px"></div>
+    <script>
+      // ?leaflets=two gives the "pro" copy its own copy of Leaflet, as a
+      // separately bundled app on the same page has
+      const leaflet = '/node_modules/leaflet/dist/leaflet.js';
+      const two =
+        new URLSearchParams(location.search).get('leaflets') === 'two';
+      const map = { imports: { leaflet } };
+      if (two) {
+        map.scopes = {
+          '/cypress/fixtures/': { leaflet: `${leaflet}?copy=2` },
+        };
+      }
+      const s = document.createElement('script');
+      s.type = 'importmap';
+      s.textContent = JSON.stringify(map);
+      document.currentScript.after(s);
+    </script>
+    <script type="module">
+      // Loads copies of Geoman in the order ?load= names them, then creates
+      // a map on each Leaflet. "free" and "free-again" are two copies of the
+      // main entry; "pro" is the ./unstable bundle identifying itself as Pro,
+      // as Leaflet-Geoman Pro does with the copy of Free it bundles.
+      const params = new URLSearchParams(location.search);
+      // by URL: this page is inside the scope that ?leaflets=two remaps
+      const L = await import('/node_modules/leaflet/dist/leaflet.js');
+      const L2 =
+        params.get('leaflets') === 'two'
+          ? await import('/node_modules/leaflet/dist/leaflet.js?copy=2')
+          : L;
+      const copies = {};
+      const load = async (name) => {
+        if (name === 'pro') {
+          const { PM } = await import('/cypress/fixtures/unstable-bundle.js');
+          PM.edition = 'pro';
+          PM.version = '9.9.9-pro';
+          copies.pro = PM;
+        } else {
+          copies[name] = (
+            await import(`/dist/leaflet-geoman.js?copy=${name}`)
+          ).PM;
+        }
+        return copies[name];
+      };
+      const create = (Leaflet, id) => {
+        try {
+          return { map: new Leaflet.Map(id) };
+        } catch (e) {
+          return { error: e.message };
+        }
+      };
+      for (const name of (params.get('load') || '').split(',')) {
+        if (name) await load(name);
+      }
+      const first = params.get('load') ? create(L, 'map') : {};
+      const second = L2 !== L ? create(L2, 'map2') : {};
+      window.geoman = {
+        L,
+        L2,
+        copies,
+        load,
+        map: first.map,
+        error: first.error,
+        map2: second.map,
+        error2: second.error,
+      };
+    </script>
+  </body>
+</html>

@@ -9,6 +9,8 @@ type PMLayer = (L.Layer | L.Map) & { pm?: unknown };
  */
 interface LeafletPM {
   version: string;
+  edition: Edition;
+  freeVersion: string;
   Map: typeof Map;
   Toolbar: typeof Toolbar;
   Draw: typeof Draw;
@@ -24,6 +26,40 @@ interface LeafletPM {
   reInitLayer: (layer: PMLayer) => void;
 }
 import { version } from '../../package.json';
+
+type Edition = 'free' | 'pro';
+const EDITION_NAMES: Record<Edition, string> = {
+  free: 'Leaflet-Geoman Free',
+  pro: 'Leaflet-Geoman Pro',
+};
+// Every copy of Geoman that hooks this Leaflet, of either edition and from
+// any bundle. Kept on Leaflet's Map, so copies that hook another Leaflet on
+// the same page, such as a separately bundled app's, don't count.
+const COPIES = Symbol.for('@geoman-io/leaflet-geoman/copies');
+function copies(): LeafletPM[] {
+  const LeafletMap = L.Map as unknown as { [COPIES]?: LeafletPM[] };
+  return (LeafletMap[COPIES] ??= []);
+}
+
+// Each edition replaces the other's `pm` on every map and layer of the
+// Leaflet both hook, so they fail in ways that don't name the cause. Checked
+// when a map gets `pm` rather than on load, because Pro identifies itself
+// after its copy of Free has loaded. Copies of one edition are fine.
+function checkEditions() {
+  const all = copies();
+  const loaded = (['free', 'pro'] as const)
+    .map((edition) => all.find((copy) => copy.edition === edition))
+    .filter((copy) => copy !== undefined);
+  if (loaded.length > 1) {
+    const names = loaded.map(
+      (copy) => `${EDITION_NAMES[copy.edition]} ${copy.version}`
+    );
+    throw new Error(
+      `Leaflet-Geoman: ${names.join(' and ')} are both loaded for the same Leaflet. Load only Leaflet-Geoman Pro, which includes Free, then reload the page.`
+    );
+  }
+}
+
 import Map, { runMapInitHooks } from './L.PM.Map';
 import Toolbar from './Toolbar/L.PM.Toolbar';
 import Draw from './Draw/L.PM.Draw';
@@ -36,6 +72,8 @@ import { setOptionClasses } from './helpers/options';
 /** The Leaflet-Geoman namespace, `L.PM` in the global build. */
 export const PM: LeafletPM = {
   version,
+  edition: 'free',
+  freeVersion: version,
   Map,
   Toolbar,
   Draw,
@@ -52,6 +90,9 @@ export const PM: LeafletPM = {
       ...Object.values(PM.Draw),
       ...Object.values(PM.Edit),
     ]);
+    if (!copies().includes(this)) {
+      copies().push(this);
+    }
     this.addInitHooks(options);
   },
   setOptIn(this: LeafletPM, value: boolean) {
@@ -59,6 +100,7 @@ export const PM: LeafletPM = {
   },
   addInitHooks(this: LeafletPM) {
     function initMap(this: InitTarget<L.Map>) {
+      checkEditions();
       this.pm = undefined;
 
       if (PM.optIn) {
@@ -215,6 +257,7 @@ export const PM: LeafletPM = {
     } else if (layer.options.pmIgnore) {
       // pmIgnore is true
     } else if (layer instanceof L.Map) {
+      checkEditions();
       layer.pm = new PM.Map(layer) as unknown as typeof layer.pm;
       runMapInitHooks(layer.pm as unknown as InstanceType<typeof Map>);
     } else if (layer instanceof L.Marker) {

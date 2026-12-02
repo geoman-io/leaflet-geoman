@@ -101,6 +101,9 @@ void cutTarget;
 const markerFilter: UnstableMarkerFilter = (pm, markers: L.Marker[]) =>
   markers.slice(1);
 EditLine.unstable_addMarkerFilter(markerFilter);
+// Leaflet-Geoman Pro identifies its copy of Free
+PM.edition = 'pro';
+PM.version = '3.0.0';
 GeomanMap.unstable_addInitHook((pm: GeomanMap) => {
   const container: HTMLElement = pm.map.getContainer();
   void container;

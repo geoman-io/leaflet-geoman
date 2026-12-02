@@ -131,7 +131,14 @@ export declare namespace PM {
     'pm:error': Parameters<ErrorEventHandler>[0] & L.LeafletEvent;
   }
 
+  /** The version of this edition: Leaflet-Geoman Free's, or Pro's in Leaflet-Geoman Pro. */
   export const version: string;
+
+  /** Which edition this is. Loading both editions for the same Leaflet throws when a map gets `pm`. */
+  export const edition: 'free' | 'pro';
+
+  /** The version of Leaflet-Geoman Free this build contains. Equals `version` in Free. */
+  export const freeVersion: string;
 
   /** Supported shape names. 'ImageOverlay' is in Edit Mode only. Also accepts custom shape name. */
   type SUPPORTED_SHAPES =
