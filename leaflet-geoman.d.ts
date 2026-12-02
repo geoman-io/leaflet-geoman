@@ -8,8 +8,6 @@ declare module 'leaflet' {
   interface LayerOptions {
     pmIgnore?: boolean;
     snapIgnore?: boolean;
-    /** Layers can be excluded from splitting with splitMark: false and splitOnlyMarkedLayers: false. Or included with splitMark: true and splitOnlyMarkedLayers: true. ⭐ */
-    splitMark?: boolean;
   }
 
   /**
@@ -52,9 +50,6 @@ declare module 'leaflet' {
   interface MarkerOptions {
     textMarker?: boolean;
     text?: string;
-
-    /** Centers the text around the marker. ⭐ */
-    textMarkerCentered?: boolean;
   }
 
   /**
@@ -74,18 +69,12 @@ export declare namespace PM {
   interface EventMap {
     'pm:remove': Parameters<RemoveEventHandler>[0] & L.LeafletEvent;
     'pm:cut': Parameters<CutEventHandler>[0] & L.LeafletEvent;
-    'pm:split': Parameters<SplitEventHandler>[0] & L.LeafletEvent;
     'pm:rotateenable': Parameters<RotateEnableEventHandler>[0] & L.LeafletEvent;
     'pm:rotatedisable': Parameters<RotateDisableEventHandler>[0] &
       L.LeafletEvent;
     'pm:rotatestart': Parameters<RotateStartEventHandler>[0] & L.LeafletEvent;
     'pm:rotate': Parameters<RotateEventHandler>[0] & L.LeafletEvent;
     'pm:rotateend': Parameters<RotateEndEventHandler>[0] & L.LeafletEvent;
-    'pm:scaleenable': Parameters<ScaleEnableEventHandler>[0] & L.LeafletEvent;
-    'pm:scaledisable': Parameters<ScaleDisableEventHandler>[0] & L.LeafletEvent;
-    'pm:scalestart': Parameters<ScaleStartEventHandler>[0] & L.LeafletEvent;
-    'pm:scale': Parameters<ScaleEventHandler>[0] & L.LeafletEvent;
-    'pm:scaleend': Parameters<ScaleEndEventHandler>[0] & L.LeafletEvent;
     'pm:snapdrag': Parameters<SnapEventHandler>[0] & L.LeafletEvent;
     'pm:snap': Parameters<SnapEventHandler>[0] & L.LeafletEvent;
     'pm:unsnap': Parameters<SnapEventHandler>[0] & L.LeafletEvent;
@@ -111,12 +100,7 @@ export declare namespace PM {
     'pm:textchange': Parameters<TextChangeEventHandler>[0] & L.LeafletEvent;
     'pm:textfocus': Parameters<TextFocusEventHandler>[0] & L.LeafletEvent;
     'pm:textblur': Parameters<TextBlurEventHandler>[0] & L.LeafletEvent;
-    'pm:containmentviolation': Parameters<ContainmentViolationEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:intersectionviolation': Parameters<IntersectionViolationEventHandler>[0] &
-      L.LeafletEvent;
     'pm:cancel': Parameters<CancelEventHandler>[0] & L.LeafletEvent;
-    'pm:undoremove': Parameters<UndoRemoveEventHandler>[0] & L.LeafletEvent;
     'pm:update': Parameters<UpdateEventHandler>[0] & L.LeafletEvent;
     'pm:enable': Parameters<EnableEventHandler>[0] & L.LeafletEvent;
     'pm:disable': Parameters<DisableEventHandler>[0] & L.LeafletEvent;
@@ -127,23 +111,11 @@ export declare namespace PM {
     'pm:dragdisable': Parameters<DragDisableEventHandler>[0] & L.LeafletEvent;
     'pm:drawstart': Parameters<DrawStartEventHandler>[0] & L.LeafletEvent;
     'pm:drawend': Parameters<DrawEndEventHandler>[0] & L.LeafletEvent;
-    'pm:union': Parameters<UnionEventHandler>[0] & L.LeafletEvent;
-    'pm:difference': Parameters<DifferenceEventHandler>[0] & L.LeafletEvent;
-    'pm:copylayer': Parameters<CopyLayerEventHandler>[0] & L.LeafletEvent;
-    'pm:selectionadd': Parameters<SelectionEventHandler>[0] & L.LeafletEvent;
-    'pm:selectionremove': Parameters<SelectionEventHandler>[0] & L.LeafletEvent;
-    'pm:lasso-select': Parameters<LassoSelectEventHandler>[0] & L.LeafletEvent;
     'pm:langchange': Parameters<LangChangeEventHandler>[0] & L.LeafletEvent;
     'pm:buttonclick': Parameters<ButtonClickEventHandler>[0] & L.LeafletEvent;
     'pm:actionclick': Parameters<ActionClickEventHandler>[0] & L.LeafletEvent;
     'pm:keyevent': Parameters<KeyboardKeyEventHandler>[0] & L.LeafletEvent;
     'pm:globaloptionschanged': Parameters<GlobalOptionsChangedEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:autotracestart': Parameters<AutoTraceEventHandler>[0] & L.LeafletEvent;
-    'pm:autotracelinechange': Parameters<AutoTraceLineChangeEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:autotraceend': Parameters<AutoTraceEventHandler>[0] & L.LeafletEvent;
-    'pm:globalsplitmodetoggled': Parameters<GlobalSplitModeToggledEventHandler>[0] &
       L.LeafletEvent;
     'pm:globaleditmodetoggled': Parameters<GlobalEditModeToggledEventHandler>[0] &
       L.LeafletEvent;
@@ -157,23 +129,6 @@ export declare namespace PM {
       L.LeafletEvent;
     'pm:globalrotatemodetoggled': Parameters<GlobalRotateModeToggledEventHandler>[0] &
       L.LeafletEvent;
-    'pm:globalscalemodetoggled': Parameters<GlobalScaleModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globalunionmodetoggled': Parameters<GlobalUnionModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globaldifferencemodetoggled': Parameters<GlobalDifferenceModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globalcopylayermodetoggled': Parameters<GlobalCopyLayerModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globallassomodetoggled': Parameters<GlobalLassoModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globallinesimplificationmodetoggled': Parameters<GlobalLineSimplificationModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globalbringtofrontmodetoggled': Parameters<GlobalBringToFrontModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globalbringtobackmodetoggled': Parameters<GlobalSendToBackModeToggledEventHandler>[0] &
-      L.LeafletEvent;
-    'pm:globalcancel': Parameters<GlobalCancelEventHandler>[0] & L.LeafletEvent;
     'pm:error': Parameters<ErrorEventHandler>[0] & L.LeafletEvent;
   }
 
@@ -190,9 +145,6 @@ export declare namespace PM {
     | 'CircleMarker'
     | 'ImageOverlay'
     | 'Text'
-    | 'Freehand' // ⭐
-    | 'Lasso' // ⭐
-    | 'CustomShape' // ⭐
     | string;
 
   type SupportLocales =
@@ -248,13 +200,7 @@ export declare namespace PM {
       PMDragMap,
       PMRemoveMap,
       PMCutMap,
-      PMRotateMap,
-      PMScaleMap,
-      PMSelectionMap,
-      PMUnionMap,
-      PMLineSimplificationMap,
-      PMDifferenceMap,
-      PMLassoMap {
+      PMRotateMap {
     Toolbar: PMMapToolbar;
 
     Keyboard: PMMapKeyboard;
@@ -319,19 +265,12 @@ export declare namespace PM {
       finishCircle?: string;
       placeCircleMarker?: string;
       placeText?: string;
-      selectFirstLayerFor?: string;
-      selectSecondLayerFor?: string;
-      'freehand-start'?: string;
-      'lasso-start'?: string;
-      placeCustomShape?: string;
     };
 
     actions?: {
       finish?: string;
       cancel?: string;
       removeLastVertex?: string;
-      reset?: string;
-      clear?: string;
     };
 
     buttonTitles?: {
@@ -345,35 +284,8 @@ export declare namespace PM {
       cutButton?: string;
       deleteButton?: string;
       drawCircleMarkerButton?: string;
-      snappingButton?: string;
-      pinningButton?: string;
       rotateButton?: string;
       drawTextButton?: string;
-      scaleButton?: string;
-      autoTracingButton?: string;
-      snapGuidesButton?: string;
-      unionButton?: string;
-      differenceButton?: string;
-      sendToBackButton?: string;
-      bringToFrontButton?: string;
-      copyLayerButton?: string;
-      splitButton?: string;
-      lineSimplificationButton?: string;
-      lassoButton?: string;
-      freeHandButton?: string;
-      customShapeButton?: string;
-    };
-
-    measurements?: {
-      totalLength?: string;
-      segmentLength?: string;
-      area?: string;
-      radius?: string;
-      perimeter?: string;
-      height?: string;
-      width?: string;
-      coordinates?: string;
-      coordinatesMarker?: string;
     };
   }
 
@@ -400,18 +312,6 @@ export declare namespace PM {
     | 'removalMode'
     | 'rotateMode'
     | 'drawText'
-    | 'scaleMode'
-    | 'pinningOption'
-    | 'snappingOption'
-    | 'autoTracingOption'
-    | 'snapGuidesOption'
-    | 'spitalMode'
-    | 'unionMode'
-    | 'differenceMode'
-    | 'bringToMode'
-    | 'drawFreehand'
-    | 'lassoMode'
-    | 'drawCustomShape'
     | string;
 
   interface PMMapToolbar {
@@ -421,7 +321,7 @@ export declare namespace PM {
     /** Receive the current order with. */
     getControlOrder(): TOOLBAR_CONTROL_ORDER[];
 
-    /** The position of a block (draw, edit, custom, options⭐) in the Toolbar can be changed. If not set, the value from position of the Toolbar is taken. */
+    /** The position of a block (draw, edit, custom, options) in the Toolbar can be changed. If not set, the value from position of the Toolbar is taken. */
     setBlockPosition(
       block: 'draw' | 'edit' | 'custom' | 'options',
       position: L.ControlPosition
@@ -519,7 +419,7 @@ export declare namespace PM {
     /** Toggle state true -> enabled, false -> disabled (default: false) */
     toggleStatus?: boolean;
 
-    /** Block of the control. 'options' is ⭐ only. */
+    /** Block of the control. */
     tool?: 'draw' | 'edit' | 'custom' | 'options';
   }
 
@@ -527,7 +427,7 @@ export declare namespace PM {
     /** Name of the control */
     name: string;
 
-    /** Block of the control. 'options' is ⭐ only. */
+    /** Block of the control. */
     block?: 'draw' | 'edit' | 'custom' | 'options';
 
     /** Text showing when you hover the control. */
@@ -568,8 +468,6 @@ export declare namespace PM {
     | 'popupPane'
     | string;
 
-  type DISPLAY_FORMAT = 'metric' | 'imperial';
-
   interface GlobalOptions extends DrawModeOptions, EditModeOptions {
     /** Add the created layers to a layergroup instead to the map. */
     layerGroup?: L.Map | L.LayerGroup;
@@ -579,34 +477,6 @@ export declare namespace PM {
 
     /** Defines in which panes the layers and helper vertices are created. Default: { vertexPane: 'markerPane', layerPane: 'overlayPane', markerPane: 'markerPane' } */
     panes?: { vertexPane?: PANE; layerPane?: PANE; markerPane?: PANE };
-
-    /** Measurement options. ⭐*/
-    measurements?: {
-      measurement?: boolean;
-      showTooltip?: boolean;
-      showTooltipOnHover?: boolean;
-      totalLength?: boolean;
-      segmentLength?: boolean;
-      area?: boolean;
-      radius?: boolean;
-      perimeter?: boolean;
-      height?: boolean;
-      width?: boolean;
-      coordinates?: boolean;
-      displayFormat?: DISPLAY_FORMAT;
-    };
-
-    /** Until which zoom level the coordinates of the layers in the viewport will be used. Default: 10 ⭐ */
-    autoTraceMaxZoom?: number;
-
-    /** The distance to the layer when a snap for auto tracing should happen. Default: 20 ⭐ */
-    autoTraceMaxDistance?: number;
-
-    /** Style options for selected layers. ⭐ */
-    selectionLayerStyle?: L.PathOptions;
-
-    /** Changing the cut behavior to use a circle instead of a polygon. Default: false ⭐ */
-    cutAsCircle?: boolean;
 
     /** Enable exiting active modes (draw, edit, drag, rotate, remove, cut) by pressing the Escape key. Default: false */
     exitModeOnEscape?: boolean;
@@ -627,15 +497,6 @@ export declare namespace PM {
 
     /** Finish the active drawing when it has enough geometry to create a valid layer. Returns true when a layer was finished. */
     finishDraw(): boolean;
-
-    /** Enable Custom Shape Draw Mode with a passed shape from the storage or as GeoJSON. ⭐ */
-    enableCustomShapeDraw(
-      shape: string | object,
-      options?: DrawModeOptions
-    ): void;
-
-    /** Disable Custom Shape drawing. ⭐ */
-    disableCustomShapeDraw(): void;
 
     /** Draw */
     Draw: Draw;
@@ -659,35 +520,6 @@ export declare namespace PM {
     /** Returns all Geoman draw layers on the map as array. Pass true to get a L.FeatureGroup. */
     getGeomanDrawLayers(asFeatureGroup: true): L.FeatureGroup;
     getGeomanDrawLayers(asFeatureGroup?: false): L.Layer[];
-
-    /** Returns if CustomShape Draw Mode is enabled. ⭐ */
-    customShapeDrawEnabled(): boolean;
-
-    /** Adds a CustomShape to the storage. ⭐ */
-    addCustomShape(
-      name: string,
-      geojson: object,
-      options?: DrawModeOptions
-    ): void;
-
-    /** Removes a CustomShape from the storage. ⭐ */
-    removeCustomShape(name: string): void;
-
-    /** Returns all CustomShapes in the storage. ⭐ */
-    getCustomShapes(): {
-      [name: string]: { geojson: string; options?: DrawModeOptions };
-    };
-
-    /** Adds a CustomShape to the Toolbar. ⭐ */
-    addCustomShapeToToolbar(
-      name: string,
-      options:
-        | { className: string; text?: string; title?: string }
-        | { className?: string; text: string; title?: string }
-    ): void;
-
-    /** Removes a CustomShape from the Toolbar. ⭐ */
-    removeCustomShapeFromToolbar(name: string): void;
   }
 
   interface PMEditMap {
@@ -716,9 +548,6 @@ export declare namespace PM {
 
     /** Returns true if global drag mode is enabled. false when disabled. */
     globalDragModeEnabled(): boolean;
-
-    /** Reverts the layers to the state before changing. ⭐  */
-    cancelGlobalDragMode(): void;
   }
 
   interface PMRemoveMap {
@@ -733,9 +562,6 @@ export declare namespace PM {
 
     /** Returns true if global removal mode is enabled. false when disabled. */
     globalRemovalModeEnabled(): boolean;
-
-    /** Reverts the layers to the state before changing. ⭐  */
-    cancelGlobalRemovalMode(): void;
   }
 
   interface PMCutMap {
@@ -764,152 +590,6 @@ export declare namespace PM {
 
     /** Returns true if global rotate mode is enabled. false when disabled. */
     globalRotateModeEnabled(): boolean;
-
-    /** Reverts the layers to the state before changing. ⭐  */
-    cancelGlobalRotateMode(): void;
-  }
-
-  interface PMScaleMap {
-    /** Enables global scale mode. ⭐ */
-    enableGlobalScaleMode(): void;
-
-    /** Disables global scale mode. ⭐ */
-    disableGlobalScaleMode(): void;
-
-    /** Toggles global scale mode. ⭐ */
-    toggleGlobalScaleMode(): void;
-
-    /** Returns true if global scale mode is enabled. false when disabled. ⭐ */
-    globalScaleModeEnabled(): boolean;
-
-    /** Reverts the layers to the state before changing. ⭐  */
-    cancelGlobalScaleMode(): void;
-  }
-
-  interface PMSelectionMap {
-    /** Enables global selection mode. Optional a filter can be added, which checks if the selection is allowed. ⭐ */
-    enableSelectionTool(filterFnc?: () => boolean): void;
-
-    /** Disables global selection mode. ⭐ */
-    disableSelectionTool(): void;
-
-    /** Returns true if global selection mode is enabled. false when disabled. ⭐ */
-    selectionToolEnabled(): boolean;
-
-    /** Adds a layer to the selection. ⭐ */
-    addSelection(layer: L.Layer): void;
-
-    /** Removes a layer from the selection. ⭐ */
-    removeSelection(layer: L.Layer): void;
-
-    /** Returns selected layers. ⭐ */
-    getSelectedLayers(): L.Layer[];
-
-    /** Returns if the layer is selected. ⭐ */
-    isLayerSelected(layer: L.Layer): boolean;
-  }
-
-  interface PMUnionMap {
-    /** Enables global union mode. ⭐ */
-    enableGlobalUnionMode(): void;
-
-    /** Disables global union mode. ⭐ */
-    disableGlobalUnionMode(): void;
-
-    /** Toggles global union mode. ⭐ */
-    toggleGlobalUnionMode(): void;
-
-    /** Returns true if global union mode is enabled. false when disabled. ⭐ */
-    globalUnionModeEnabled(): boolean;
-
-    /** Unifies the two layers. ⭐ */
-    union(layer1: L.Layer, layer2: L.Layer): void;
-  }
-
-  interface PMDifferenceMap {
-    /** Enables global difference mode. ⭐ */
-    enableGlobalDifferenceMode(): void;
-
-    /** Disables global difference mode. ⭐ */
-    disableGlobalDifferenceMode(): void;
-
-    /** Toggles global difference mode. ⭐ */
-    toggleGlobalDifferenceMode(): void;
-
-    /** Returns true if global difference mode is enabled. false when disabled. ⭐ */
-    globalDifferenceModeEnabled(): boolean;
-
-    /** Subtracts the second selected layer from the first selected layer. ⭐ */
-    difference(layer1: L.Layer, layer2: L.Layer): void;
-  }
-
-  interface PMCopyLayerMap {
-    /** Enables global CopyLayer mode. ⭐ */
-    enableGlobalCopyLayerMode(): void;
-
-    /** Disables global CopyLayer mode. ⭐ */
-    disableGlobalCopyLayerMode(): void;
-
-    /** Toggles global CopyLayer mode. ⭐ */
-    toggleGlobalCopyLayerMode(): void;
-
-    /** Returns true if global CopyLayer mode is enabled. false when disabled. ⭐ */
-    globalCopyLayerModeEnabled(): boolean;
-
-    /** Resets the current source layer. ⭐ */
-    resetCopyLayerMode(): void;
-  }
-
-  interface PMLineSimplificationMap {
-    /** Enables global LineSimplification mode. ⭐ */
-    enableGlobalLineSimplificationMode(): void;
-
-    /** Disables global LineSimplification mode. ⭐ */
-    disableGlobalLineSimplificationMode(): void;
-
-    /** Toggles global LineSimplification mode. ⭐ */
-    toggleGlobalLineSimplificationMode(): void;
-
-    /** Returns true if global LineSimplification mode is enabled. false when disabled. ⭐ */
-    globalLineSimplificationModeEnabled(): boolean;
-
-    /** Reverts the layers to the state before changing. ⭐  */
-    cancelGlobalLineSimplificationMode(): void;
-  }
-
-  interface PMLassoMap {
-    /** Enables global Lasso mode. ⭐ */
-    enableGlobalLassoMode(options?: LassoModeOptions): void;
-
-    /** Disables global Lasso mode. ⭐ */
-    disableGlobalLassoMode(): void;
-
-    /** Toggles global Lasso mode. ⭐ */
-    toggleGlobalLassoMode(options?: LassoModeOptions): void;
-
-    /** Returns true if global Lasso mode is enabled. false when disabled. ⭐ */
-    globalLassoModeEnabled(): boolean;
-
-    /** Sets the Lasso Mode to Append. ⭐ */
-    setLassoAppendMode(): void;
-
-    /** Sets the Lasso Mode to Subtract. ⭐ */
-    setLassoSubtractMode(): void;
-
-    /** Sets the Lasso Mode to Reset. ⭐ */
-    setLassoResetMode(): void;
-
-    /** Get current Lasso Mode. ⭐ */
-    getLassoMode(): LASSO_MODES;
-
-    /** Sets the Lasso Select Mode to Intersect. ⭐ */
-    setLassoIntersectSelectMode(): void;
-
-    /** Sets the Lasso Select Mode to Contain. ⭐ */
-    setLassoContainSelectMode(): void;
-
-    /** Get current Lasso Select Mode. ⭐ */
-    getLassoSelectMode(): LASSO_SELECT_MODES;
   }
 
   interface PMRotateLayer {
@@ -941,61 +621,7 @@ export declare namespace PM {
     setRotationCenter(center: L.LatLng | null): void;
   }
 
-  interface PMScaleLayer {
-    /** Enables Scale  mode on the layer. ⭐ */
-    enableScale(): void;
-
-    /** Disables Scale  mode on the layer. ⭐ */
-    disableScale(): void;
-
-    /** Returns if Scale mode is enabled for the layer. ⭐ */
-    scaleEnabled(): boolean;
-
-    /** Scale the layer by x percent. Also an Object with {w: width, h: height} can be passed. Scale up > 0 , scale down < 0. ⭐ */
-    scaleLayer(percent: number | { w: number; h: number }): void;
-  }
-
-  interface PMSplitMap {
-    /** Enables global split mode. ⭐ */
-    enableGlobalSplitMode(options?: SplitModeOptions): void;
-
-    /** Disables global split mode. ⭐ */
-    disableGlobalSplitMode(): void;
-
-    /** Toggles global split mode. ⭐ */
-    toggleGlobalSplitMode(options?: SplitModeOptions): void;
-
-    /** Returns true if global split mode is enabled. false when disabled. ⭐ */
-    globalSplitModeEnabled(): boolean;
-  }
-  interface PMBringToFrontMap {
-    /** Enables global BringToFront mode. ⭐ */
-    enableGlobalBringToFrontMode(): void;
-
-    /** Disables global BringToFront mode. ⭐ */
-    disableGlobalBringToFrontMode(): void;
-
-    /** Toggles global BringToFront mode. ⭐ */
-    toggleGlobalBringToFrontMode(): void;
-
-    /** Returns true if global BringToFront mode is enabled. false when disabled. ⭐ */
-    globalBringToFrontModeEnabled(): boolean;
-  }
-  interface PMSendToBackMap {
-    /** Enables global SendToBack mode. ⭐ */
-    enableGlobalSendToBackMode(): void;
-
-    /** Disables global SendToBack mode. ⭐ */
-    disableGlobalSendToBackMode(): void;
-
-    /** Toggles global SendToBack mode. ⭐ */
-    toggleGlobalSendToBackMode(): void;
-
-    /** Returns true if global SendToBack mode is enabled. false when disabled. ⭐ */
-    globalSendToBackModeEnabled(): boolean;
-  }
-
-  interface Draw extends LassoDraw {
+  interface Draw {
     /** Array of available shapes. */
     getShapes(): SUPPORTED_SHAPES[];
 
@@ -1032,61 +658,9 @@ export declare namespace PM {
     _shape?: string;
   }
 
-  interface LassoDraw {
-    /** Sets the Lasso Mode to Append. ⭐ */
-    setAppendMode(): void;
-
-    /** Sets the Lasso Mode to Subtract. ⭐ */
-    setSubtractMode(): void;
-
-    /** Sets the Lasso Mode to Reset. ⭐ */
-    setResetMode(): void;
-
-    /** Sets the Lasso Select Mode to Intersect. ⭐ */
-    setIntersectSelectMode(): void;
-
-    /** Sets the Lasso Select Mode to Contain. ⭐ */
-    setContainSelectMode(): void;
-
-    /** Get current Lasso Mode. ⭐ */
-    getMode(): LASSO_MODES;
-
-    /** Get current Lasso Select Mode. ⭐ */
-    getSelectMode(): LASSO_SELECT_MODES;
-
-    /** Deselect all selected layers. ⭐ */
-    cleanupSelection(): void;
-
-    /** Get all selected layers. ⭐ */
-    getSelectedLayers(): L.Layer[];
-  }
-
   interface CutModeOptions {
     allowSelfIntersection?: boolean;
-
-    /** Allows cutting of circles. Default: true ⭐ */
-    allowCircleCut?: boolean;
   }
-
-  interface SplitModeOptions {
-    allowSelfIntersection?: boolean;
-
-    /** If it is set to false, layers can be excluded with the option splitMark: false. Set it to true to enable splitting only for the layers with the option splitMark: true. ⭐ */
-    splitOnlyMarkedLayers?: boolean;
-  }
-
-  interface LassoModeOptions {
-    /** Style of the lasso layer. ⭐ */
-    lassoDrawOptions?: L.PathOptions;
-    /** Mode for lasso. ⭐ */
-    mode?: LASSO_MODES;
-    /** Select mode for lasso. ⭐ */
-    selectMode?: LASSO_SELECT_MODES;
-  }
-
-  type LASSO_MODES = 'APPEND' | 'SUBTRACT' | 'RESET';
-
-  type LASSO_SELECT_MODES = 'CONTAIN' | 'INTERSECT';
 
   type VertexValidationHandler = (e: {
     layer: L.Layer;
@@ -1155,65 +729,8 @@ export declare namespace PM {
     /** Shows only n markers closest to the cursor. Use -1 for no limit (default:-1). */
     limitMarkersToCount?: number;
 
-    /** Shows markers when under the given zoom level ⭐ */
-    limitMarkersToZoom?: number;
-
-    /** Shows only markers in the viewport ⭐ */
-    limitMarkersToViewport?: boolean;
-
-    /** Shows markers only after the layer was clicked ⭐ */
-    limitMarkersToClick?: boolean;
-
-    /** Pin shared vertices/markers together during edit ⭐ */
-    pinning?: boolean;
-
     /** Hide the middle Markers in edit mode from Polyline and Polygon. */
     hideMiddleMarkers?: boolean;
-
-    /** The angles at which the snap guides are created. (default: [90]) ⭐ */
-    snapGuidesAngles?: number[];
-
-    /** Styles the border helpline. ⭐ */
-    scaleBorderStyle?: L.PathOptions;
-
-    /** Scale origin is the center, else it is the opposite corner. If false Alt-Key can be used. (default:true). ⭐ */
-    centerScaling?: boolean;
-
-    /** Width and height are scaled with the same ratio. If false Shift-Key can be used. (default:true). ⭐ */
-    uniformScaling?: boolean;
-
-    /** Layer can be prevented from auto tracing. (default:true). ⭐ */
-    allowAutoTracing?: boolean;
-
-    /** Add Vertices while clicking on the line of Polyline or Polygon. (default:true). ⭐ */
-    addVertexOnClick?: boolean;
-
-    /** Layer can be prevented from pinning. (default:true). ⭐ */
-    allowPinning?: boolean;
-
-    /** Styles the Snap Guides. ⭐ */
-    snapGuidesStyle?: L.PathOptions;
-
-    /** Enables the Snap guides. (default:false). ⭐ */
-    showSnapGuides?: boolean;
-
-    /** Layer can be prevented from used in Union Mode. (default:true). ⭐ */
-    allowUnion?: boolean;
-
-    /** Layer can be prevented from used in Difference Mode. (default:true). ⭐ */
-    allowDifference?: boolean;
-
-    /** Selecting via Lasso can be disabled for the layer. (default:true). ⭐ */
-    lassoSelectable?: boolean;
-
-    /** While editing the layer needs to be contained in one of the layers in the Array. ⭐ */
-    requireContainment?: (L.Polygon | L.Circle | L.ImageOverlay)[];
-
-    /** While editing the layer can't intersect with the layers in the Array. ⭐ */
-    preventIntersection?: L.Layer[];
-
-    /** Layer can be prevented from scaling. (default:true). ⭐ */
-    allowScale?: boolean;
   }
 
   interface TextOptions {
@@ -1228,9 +745,6 @@ export declare namespace PM {
 
     /** Custom CSS Classes for Text-Layer. Separated by a space. */
     className?: string;
-
-    /** Centers the text on the positions. ⭐ */
-    textMarkerCentered?: boolean;
   }
 
   interface DrawModeOptions extends SnappingOptions {
@@ -1311,30 +825,6 @@ export declare namespace PM {
     layersToCut?: L.Layer[];
 
     textOptions?: TextOptions;
-
-    /** Leaflet path options for the freehand polygon while drawing. To the resulting layer will be the pathOptions applied (default:null) ⭐ */
-    freehandOptions?: L.PathOptions;
-
-    /** Leaflet path options for the lasso polygon while drawing. The option `fill` will be always true. (default:null) ⭐ */
-    lassoDrawOptions?: L.PathOptions;
-
-    /** Style / Geojson ooptions for custom shape. ⭐ */
-    customShapeGeoJSONOptions?: L.GeoJSONOptions;
-
-    /** While drawing one of the layers in the Array need to contain the new layer. ⭐ */
-    requireContainment?: (L.Polygon | L.Circle | L.ImageOverlay)[];
-
-    /** While drawing the new layer can't intersect with one of the layers in the Array. ⭐ */
-    preventIntersection?: L.Layer[];
-
-    /** Closes the Polygon while drawing. ⭐ */
-    closedPolygonEdge?: boolean;
-
-    /** Shows the Polygon fill while drawing. ⭐ */
-    closedPolygonFill?: boolean;
-
-    /** Enables auto-tracing. Default: false ⭐ */
-    autoTracing?: boolean;
   }
 
   interface SnappingOptions {
@@ -1353,14 +843,6 @@ export declare namespace PM {
     /** Allow snapping to vertices. (default: true)*/
     snapVertex?: boolean;
   }
-
-  type CancelActionModes =
-    | 'editMode'
-    | 'dragMode'
-    | 'removalMode'
-    | 'rotateMode'
-    | 'scaleMode'
-    | 'lineSimplificationMode';
 
   /**
    * PM toolbar options.
@@ -1420,68 +902,12 @@ export declare namespace PM {
     /** Shows all buttons in the custom block (default:true) */
     customControls?: boolean;
 
-    /** Shows all options buttons / buttons in the option block ⭐ */
+    /** Shows all buttons in the options block (default:true) */
     optionsControls?: boolean;
-
-    /** Adds a button to toggle the Pinning Option ⭐ */
-    pinningOption?: boolean;
-
-    /** Adds a button to toggle the Snapping Option ⭐ */
-    snappingOption?: boolean;
-
-    /** Adds button to toggle Split mode (default:true) ⭐ */
-    splitMode?: boolean;
-
-    /** Adds button to toggle Scale mode (default:true) ⭐ */
-    scaleMode?: boolean;
-
-    /** Adds button to toggle Auto Tracing Option (default:true) ⭐ */
-    autoTracingOption?: boolean;
-
-    /** Adds button to toggle Snap Guides Option (default:true) ⭐ */
-    snapGuidesOption?: boolean;
-
-    /** Adds button to toggle Spital mode (default:true) ⭐ */
-    spitalMode?: boolean;
-
-    /** Adds button to toggle Union mode (default:true) ⭐ */
-    unionMode?: boolean;
-
-    /** Adds button to toggle Difference mode (default:true) ⭐ */
-    differenceMode?: boolean;
-
-    /** Adds button to toggle Bring To modes (default:false) ⭐ */
-    bringToMode?: boolean;
-
-    /** Adds button to toggle Send to Back mode (default:false) ⭐ */
-    sendToBackMode?: boolean;
-
-    /** Adds button to toggle Bring To Front mode (default:false) ⭐ */
-    bringToFrontMode?: boolean;
-
-    /** Adds button to draw Freehand (default:false) ⭐ */
-    drawFreehand?: boolean;
-
-    /** Adds button to toggle Lasso mode (default:false) ⭐ */
-    lassoMode?: boolean;
-
-    /** Adds button to toggle CopyLayer mode (default:false) ⭐ */
-    copyLayerMode?: boolean;
-
-    /** Adds button to toggle LineSimplification mode (default:false) ⭐ */
-    lineSimplificationMode?: boolean;
-
-    /** Hide the cancel button for edit modes (default: []) ⭐ */
-    hideCancelActionOf?: CancelActionModes[];
 
     /** Adds custom button (default:true) */
     // The type of custom buttons are always boolean but TS needs the other types defined too.
-    [key: string]:
-      | L.ControlPosition
-      | BlockPositions
-      | boolean
-      | undefined
-      | CancelActionModes[];
+    [key: string]: L.ControlPosition | BlockPositions | boolean | undefined;
   }
 
   /** the position of each block. */
@@ -1495,7 +921,7 @@ export declare namespace PM {
     /** Custom control position (default:''). */
     custom?: L.ControlPosition;
 
-    /** Options control position (default:'') ⭐ */
+    /** Options control position (default:''). */
     options?: L.ControlPosition;
   }
 
@@ -1523,9 +949,6 @@ export declare namespace PM {
 
     /** Removes the layer with the same checks as GlobalRemovalMode. */
     remove(): void;
-
-    /** Reverts the layer to the state before changing. ⭐  */
-    cancel(): void;
   }
 
   interface PMEditTextLayer {
@@ -1562,18 +985,7 @@ export declare namespace PM {
     layerDragEnabled(): boolean;
   }
 
-  interface PMMeasurementLayer {
-    /** Contains the measurements of the last calculation. ⭐ */
-    measurements: MeasurementData;
-  }
-
-  interface PMLayer
-    extends
-      PMRotateLayer,
-      PMEditLayer,
-      PMDragLayer,
-      PMMeasurementLayer,
-      PMScaleLayer {
+  interface PMLayer extends PMRotateLayer, PMEditLayer, PMDragLayer {
     /** Get shape of the layer. */
     getShape(): SUPPORTED_SHAPES;
   }
@@ -1608,21 +1020,6 @@ export declare namespace PM {
     dragging(): boolean;
   }
 
-  interface Measurement {
-    value: number;
-    unit: string;
-    baseValueMeter: number;
-  }
-
-  interface MeasurementData {
-    distance?: Measurement;
-    area?: Measurement;
-    height?: Measurement;
-    width?: Measurement;
-    segmentdistance?: Measurement;
-    radius?: Measurement;
-  }
-
   namespace Utils {
     /**  Returns the translation of the passed path. path = json-string f.ex. tooltips.placeMarker */
     function getTranslation(path: string): string;
@@ -1653,21 +1050,6 @@ export declare namespace PM {
       map: L.Map,
       center: L.LatLng
     ): number;
-
-    function getMeasurements(
-      layer: L.Layer,
-      map: L.Map,
-      displayFormat: DISPLAY_FORMAT
-    ): MeasurementData;
-
-    /** Moves the center of a layer to the coordinates. ⭐ */
-    function moveLayerTo(layer: L.Layer, centerLatLng: L.LatLng): void;
-
-    /** Moves the center of a layer by the delta. ⭐ */
-    function moveLayerBy(layer: L.Layer, deltaLatLng: L.LatLng): void;
-
-    /** Copies a layer and applies it options to the new layer. ⭐ */
-    function copyLayer(layer: L.Layer): L.Layer;
   }
 
   /**
@@ -1863,20 +1245,7 @@ export declare namespace PM {
       layer: L.Layer;
     }
   ) => void;
-  export type ContainmentViolationEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-    }
-  ) => void;
-  export type IntersectionViolationEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-    }
-  ) => void;
   export type CancelEventHandler = (
-    e: BaseEventPayload & { layer: L.Layer }
-  ) => void;
-  export type UndoRemoveEventHandler = (
     e: BaseEventPayload & { layer: L.Layer }
   ) => void;
 
@@ -2033,124 +1402,6 @@ export declare namespace PM {
   ) => void;
 
   /**
-   * UNION MODE MAP EVENT HANDLERS
-   */
-  export type GlobalUnionModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * UNION EVENT HANDLERS
-   */
-  export type UnionEventHandler = (
-    e: BaseEventPayload & {
-      resultLayer: L.Layer;
-      mergedLayers: L.Layer[];
-    }
-  ) => void;
-
-  /**
-   * DIFFERENCE MODE MAP EVENT HANDLERS
-   */
-  export type GlobalDifferenceModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * DIFFERENCE EVENT HANDLERS
-   */
-  export type DifferenceEventHandler = (
-    e: BaseEventPayload & {
-      resultLayer: L.Layer;
-      subtractedLayers: L.Layer[];
-    }
-  ) => void;
-
-  /**
-   * SELECTION EVENT HANDLERS
-   */
-  export type SelectionEventHandler = (
-    e: BaseEventPayload & { layer: L.Layer }
-  ) => void;
-
-  /**
-   * SendToBack MODE MAP EVENT HANDLERS
-   */
-  export type GlobalSendToBackModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * BringToFront MODE MAP EVENT HANDLERS
-   */
-  export type GlobalBringToFrontModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * CopyLayer MODE MAP EVENT HANDLERS
-   */
-  export type GlobalCopyLayerModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-  /**
-   * CopyLayer EVENT HANDLERS
-   */
-  export type CopyLayerEventHandler = (
-    e: BaseEventPayload & {
-      sourceLayer: L.Layer;
-      newLayer: L.Layer;
-      shape: SUPPORTED_SHAPES;
-    }
-  ) => void;
-
-  /**
-   * CopyLayer MODE MAP EVENT HANDLERS
-   */
-  export type GlobalLineSimplificationModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * Lasso MODE MAP EVENT HANDLERS
-   */
-  export type GlobalLassoModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * DIFFERENCE EVENT HANDLERS
-   */
-  export type LassoSelectEventHandler = (
-    e: BaseEventPayload & {
-      lassoCoords: L.LatLng[];
-      selectionChangedLayers: L.Layer[];
-      selectedLayers: L.Layer[];
-    }
-  ) => void;
-
-  /**
    * TRANSLATION EVENT HANDLERS
    */
   export type LangChangeEventHandler = (
@@ -2196,93 +1447,6 @@ export declare namespace PM {
    */
   export type GlobalOptionsChangedEventHandler = (
     e: BaseEventPayload & { event: any }
-  ) => void;
-
-  /**
-   * AUTO TRACE EVENT HANDLERS
-   */
-  export type AutoTraceEventHandler = (
-    e: BaseEventPayload & { event: any }
-  ) => void;
-  export type AutoTraceLineChangeEventHandler = (
-    e: BaseEventPayload & {
-      hintLatLngs: L.LatLng[];
-    }
-  ) => void;
-
-  /**
-   * Split MODE MAP EVENT HANDLERS
-   */
-  export type GlobalSplitModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-  export type SplitEventHandler = (
-    e: BaseEventPayload & {
-      layers: L.Layer[];
-      originalLayer: L.Layer;
-      splitLayer: L.Layer;
-      shape: PM.SUPPORTED_SHAPES;
-    }
-  ) => void;
-
-  /**
-   * SCALE MODE LAYER EVENT HANDLERS
-   */
-  export type ScaleEnableEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-      helpLayer: L.Layer;
-      shape: PM.SUPPORTED_SHAPES;
-    }
-  ) => void;
-  export type ScaleDisableEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-      shape: PM.SUPPORTED_SHAPES;
-    }
-  ) => void;
-  export type ScaleStartEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-      helpLayer: L.Layer;
-      originLatLngs: L.LatLng[];
-    }
-  ) => void;
-  export type ScaleEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-      helpLayer: L.Layer;
-      oldLatLngs: L.LatLng[];
-      newLatLngs: L.LatLng[];
-    }
-  ) => void;
-  export type ScaleEndEventHandler = (
-    e: BaseEventPayload & {
-      layer: L.Layer;
-      helpLayer: L.Layer;
-      originLatLngs: L.LatLng[];
-      newLatLngs: L.LatLng[];
-    }
-  ) => void;
-
-  /**
-   * SCALE MODE MAP EVENT HANDLERS
-   */
-  export type GlobalScaleModeToggledEventHandler = (
-    e: BaseEventPayload & {
-      enabled: boolean;
-      map: L.Map;
-    }
-  ) => void;
-
-  /**
-   * CANCEL MODE MAP EVENT HANDLERS
-   */
-  export type GlobalCancelEventHandler = (
-    e: BaseEventPayload & { map: L.Map }
   ) => void;
 
   /**

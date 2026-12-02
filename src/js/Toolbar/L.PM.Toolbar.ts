@@ -74,7 +74,6 @@ interface ToolbarOptions {
   cutPolygon: boolean;
   removalMode: boolean;
   rotateMode: boolean;
-  snappingOption: boolean;
   drawControls: boolean;
   editControls: boolean;
   optionsControls: boolean;
@@ -989,7 +988,6 @@ defineOptions(Toolbar, {
   cutPolygon: true,
   removalMode: true,
   rotateMode: true,
-  snappingOption: true,
   drawControls: true,
   editControls: true,
   optionsControls: true,

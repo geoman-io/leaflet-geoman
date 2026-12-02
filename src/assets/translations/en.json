@@ -10,9 +10,7 @@
     "startCircle": "Click to place circle center",
     "finishCircle": "Click to finish circle",
     "placeCircleMarker": "Click to place circle marker",
-    "placeText": "Click to place text",
-    "selectFirstLayerFor": "Select first layer for {action}",
-    "selectSecondLayerFor": "Select second layer for {action}"
+    "placeText": "Click to place text"
   },
   "actions": {
     "finish": "Finish",
@@ -30,25 +28,7 @@
     "cutButton": "Cut Layers",
     "deleteButton": "Remove Layers",
     "drawCircleMarkerButton": "Draw Circle Marker",
-    "snappingButton": "Snap dragged marker to other layers and vertices",
-    "pinningButton": "Pin shared vertices together",
     "rotateButton": "Rotate Layers",
-    "drawTextButton": "Draw Text",
-    "scaleButton": "Scale Layers",
-    "autoTracingButton": "Auto trace Line",
-    "snapGuidesButton": "Show SnapGuides",
-    "unionButton": "Union layers",
-    "differenceButton": "Subtract layers"
-  },
-  "measurements": {
-    "totalLength": "Length",
-    "segmentLength": "Segment length",
-    "area": "Area",
-    "radius": "Radius",
-    "perimeter": "Perimeter",
-    "height": "Height",
-    "width": "Width",
-    "coordinates": "Position",
-    "coordinatesMarker": "Position Marker"
+    "drawTextButton": "Draw Text"
   }
 }

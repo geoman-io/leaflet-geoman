@@ -1297,13 +1297,6 @@ describe('Edit Rectangle corner snapping', () => {
         win.map.pm.setGlobalOptions({ snappable: true });
       },
     ],
-    [
-      'pinning on and off',
-      (win) => {
-        win.map.pm.setGlobalOptions({ pinning: true });
-        win.map.pm.setGlobalOptions({ pinning: false });
-      },
-    ],
     ['setOptions', (win, rect) => rect.pm.setOptions({ snapDistance: 30 })],
     ['a second enable', (win, rect) => rect.pm.enable()],
   ];

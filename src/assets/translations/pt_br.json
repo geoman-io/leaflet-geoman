@@ -28,22 +28,7 @@
     "cutButton": "Recortar Camadas",
     "deleteButton": "Remover Camadas",
     "drawCircleMarkerButton": "Desenhar Marcador de Círculo",
-    "snappingButton": "Ajustar marcador arrastado a outras camadas e vértices",
-    "pinningButton": "Unir vértices compartilhados",
     "rotateButton": "Rotacionar Camadas",
-    "drawTextButton": "Desenhar Texto",
-    "scaleButton": "Redimensionar Camadas",
-    "autoTracingButton": "Traçado Automático de Linha"
-  },
-  "measurements": {
-    "totalLength": "Comprimento",
-    "segmentLength": "Comprimento do Segmento",
-    "area": "Área",
-    "radius": "Raio",
-    "perimeter": "Perímetro",
-    "height": "Altura",
-    "width": "Largura",
-    "coordinates": "Posição",
-    "coordinatesMarker": "Marcador de Posição"
+    "drawTextButton": "Desenhar Texto"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkOptions, mergeOptions } from './options';
+import { addKnownOptions, checkOptions, mergeOptions } from './options';
 
 describe('mergeOptions', () => {
   it('merges plain objects, replaces arrays and copies both', () => {
@@ -57,6 +57,31 @@ describe('checkOptions', () => {
     expect(checkOptions(options, 'x()')).toBe(options);
     checkOptions({ unitTestKey: 2 }, 'x()');
     expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+});
+
+describe('checkOptions and Leaflet-Geoman Pro', () => {
+  it('warns for options only Pro reads, until they are registered', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const proOnly = [
+      'measurements',
+      'pinning',
+      'autoTracing',
+      'requireContainment',
+      'preventIntersection',
+      'showSnapGuides',
+      'limitMarkersToViewport',
+      'cutAsCircle',
+    ];
+    proOnly.forEach((key) => checkOptions({ [key]: true }, 'x()'));
+    expect(warn.mock.calls.map(([message]) => message)).toEqual(
+      proOnly.map((key) => expect.stringContaining(`"${key}"`))
+    );
+    warn.mockClear();
+    addKnownOptions(['proRegisteredKey']);
+    checkOptions({ proRegisteredKey: true }, 'x()');
+    expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
 });

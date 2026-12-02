@@ -409,6 +409,27 @@ describe('unstable entry', () => {
     });
   });
 
+  it('lets an extension register option keys that Free does not read', () => {
+    load().then(({ unstable, map }: any) => {
+      const win = map.getContainer().ownerDocument.defaultView;
+      const warn = cy.stub(win.console, 'warn');
+      const unknown = () =>
+        warn.args.filter(([m]: string[]) => m.includes('unknown option'));
+      // Pro's options are unknown to Free
+      map.pm.setGlobalOptions({ measurements: { measurement: true } });
+      expect(unknown()).to.have.length(1);
+      expect(unknown()[0][0]).to.contain('"measurements"');
+      unstable.addKnownOptions(['pinning', 'showSnapGuides']);
+      map.pm.setGlobalOptions({ pinning: true, showSnapGuides: true });
+      expect(unknown()).to.have.length(1);
+      // the options are stored either way
+      expect(map.pm.getGlobalOptions().pinning).to.equal(true);
+      expect(map.pm.getGlobalOptions().measurements).to.deep.equal({
+        measurement: true,
+      });
+    });
+  });
+
   it('leaves out buttons a filter refuses, keeping their options', () => {
     load().then(({ unstable, map }: any) => {
       const seen: string[] = [];

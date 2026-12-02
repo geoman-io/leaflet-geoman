@@ -38,6 +38,16 @@ void group;
 void layers;
 void drawFinished;
 
+// Pro's options and methods are not in Free's types
+// @ts-expect-error measurements is a Leaflet-Geoman Pro option
+map.pm.setGlobalOptions({ measurements: { measurement: true } });
+// @ts-expect-error pinning is a Leaflet-Geoman Pro option
+polygon.pm.enable({ pinning: true });
+// @ts-expect-error split mode is Leaflet-Geoman Pro's
+map.pm.enableGlobalSplitMode();
+// @ts-expect-error scaling is Leaflet-Geoman Pro's
+polygon.pm.enableScale();
+
 // the namespace is the module's PM export
 PM.setOptIn(false);
 const version: string = PM.version;
