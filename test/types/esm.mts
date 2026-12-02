@@ -47,6 +47,10 @@ polygon.pm.enable({ pinning: true });
 map.pm.enableGlobalSplitMode();
 // @ts-expect-error scaling is Leaflet-Geoman Pro's
 polygon.pm.enableScale();
+// @ts-expect-error pm:cancel is a Leaflet-Geoman Pro event
+type ProCancel = PM.EventMap['pm:cancel'];
+// @ts-expect-error its handler type is Pro's too
+type ProCancelHandler = PM.CancelEventHandler;
 
 // the namespace is the module's PM export
 PM.setOptIn(false);

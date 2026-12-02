@@ -100,7 +100,6 @@ export declare namespace PM {
     'pm:textchange': Parameters<TextChangeEventHandler>[0] & L.LeafletEvent;
     'pm:textfocus': Parameters<TextFocusEventHandler>[0] & L.LeafletEvent;
     'pm:textblur': Parameters<TextBlurEventHandler>[0] & L.LeafletEvent;
-    'pm:cancel': Parameters<CancelEventHandler>[0] & L.LeafletEvent;
     'pm:update': Parameters<UpdateEventHandler>[0] & L.LeafletEvent;
     'pm:enable': Parameters<EnableEventHandler>[0] & L.LeafletEvent;
     'pm:disable': Parameters<DisableEventHandler>[0] & L.LeafletEvent;
@@ -1244,9 +1243,6 @@ export declare namespace PM {
       shape: PM.SUPPORTED_SHAPES;
       layer: L.Layer;
     }
-  ) => void;
-  export type CancelEventHandler = (
-    e: BaseEventPayload & { layer: L.Layer }
   ) => void;
 
   /**
