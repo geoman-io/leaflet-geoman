@@ -38,7 +38,8 @@ Check out the full power of Leaflet-Geoman Pro on [geoman.io/demo](https://www.g
 ### Leaflet 2
 
 This version of Leaflet-Geoman requires Leaflet 2 (currently `2.0.0-beta.4`).
-Leaflet-Geoman 2.x keeps supporting Leaflet 1.
+Leaflet-Geoman 2.x keeps supporting Leaflet 1. To upgrade from 2.x, see the
+[migration guide](MIGRATION.md).
 
 As an ES module, with a bundler or an import map:
 
