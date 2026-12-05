@@ -26,12 +26,20 @@ groups or drag events behaved in 2.x, or use the TypeScript types.
 
   The module also exports `PMButton`, which was `L.Control.PMButton`.
 
+- **ES modules only.** The package has no CommonJS build, so `import` it
+  instead of `require`.
 - **As a script**, load Leaflet's `leaflet-global.js`, then
   `dist/leaflet-geoman-global.js`. It adds `L.PM` and `L.Control.PMButton` to the
-  global `L`, as 2.x did.
+  global `L`, as 2.x did. `dist/leaflet-geoman.js` and
+  `dist/leaflet-geoman.min.js` are now ES modules, so a `<script src>` that
+  loaded them in 2.x fails to parse: load `dist/leaflet-geoman-global.js` or
+  `dist/leaflet-geoman-global.min.js` instead. Pin the major version in CDN
+  URLs.
 - **Development warnings.** The script build's `.js` and the ES module without a
-  bundler log warnings, such as for unknown options. Both `.min.js` files and an
-  ES module bundled with `process.env.NODE_ENV` set to `production` don't.
+  bundler log warnings for options, such as an unknown option name. Both
+  `.min.js` files and an ES module bundled with `process.env.NODE_ENV` set to
+  `production` don't. The warning for a `mouse*` event name (see below) is
+  logged in every build.
 
 ## Pointer events
 
@@ -69,7 +77,7 @@ classes.
   `layer.pm.enable(options)`. In 2.x, `setGlobalOptions` overwrote them on every
   layer. If you relied on that, set the option on the layer again.
 - **Options passed to `enableGlobalEditMode(options)`** apply to the layers
-  while the mode is on, but no longer count as each layer's own options.
+  until options are next applied, but no longer count as each layer's own options.
 - **Array options replace.** `setGlobalOptions({ snappingOrder: [...] })` stores
   the array you pass, instead of merging it index by index into the old one.
 - **`setPathOptions(style, { merge: true })`** builds a new style object. It no
@@ -113,17 +121,22 @@ add the group to the map or use an `L.FeatureGroup`. The internal
 - `indexPath` is typed `number[]` (or `number[] | undefined` on events that can
   come from a Circle or CircleMarker), matching its runtime value.
 - Leaflet-Geoman Pro's options, methods and events are no longer declared in
-  Free's types; Pro's own types add them.
+  Free's types; a Leaflet-Geoman Pro build for Leaflet 2 adds its own. Free's
+  translations no longer contain Pro's texts (such as
+  `buttonTitles.snappingButton`, `pinningButton` and the `measurements`
+  strings), and `map.pm.Toolbar.options.snappingOption` is `undefined` where
+  2.x had `true`.
 
 ## Errors and Pro
 
 - `pm:error` fires on the map before more errors, as it did in Leaflet-Geoman
-  Pro 2.x: from the toolbar, `enableDraw()`, `createNewDrawInstance`, Cut,
-  Rectangle and Text. The thrown and logged errors are unchanged.
-- Loading Leaflet-Geoman Free and Pro for the same Leaflet now throws when a map
-  gets `pm`, naming both. Load only Pro, which includes Free.
-- `L.PM.edition` is `'free'` or `'pro'`, and `L.PM.freeVersion` is the version
-  of Free a build contains.
+  Pro 2.x: from the toolbar, `enableDraw` with an empty shape,
+  `createNewDrawInstance`, Cut, Rectangle and Text. The thrown and logged errors are unchanged.
+- Loading Leaflet-Geoman Free and a Leaflet-Geoman Pro build for Leaflet 2 for
+  the same Leaflet throws when a map gets `pm`, naming both. Load only one of
+  them.
+- `L.PM.edition` is `'free'` in Free, and `L.PM.freeVersion` is the version of
+  Free a build contains.
 
 ## What stays the same
 
