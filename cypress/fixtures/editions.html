@@ -24,7 +24,8 @@
       // Loads copies of Geoman in the order ?load= names them, then creates
       // a map on each Leaflet. "free" and "free-again" are two copies of the
       // main entry; "pro" is the ./unstable bundle identifying itself as Pro,
-      // as Leaflet-Geoman Pro does with the copy of Free it bundles.
+      // as Leaflet-Geoman Pro does with the copy of Free it bundles. "min" is
+      // the main entry's leaflet-geoman.min.js.
       const params = new URLSearchParams(location.search);
       // by URL: this page is inside the scope that ?leaflets=two remaps
       const L = await import('/node_modules/leaflet/dist/leaflet.js');
@@ -39,6 +40,8 @@
           PM.edition = 'pro';
           PM.version = '9.9.9-pro';
           copies.pro = PM;
+        } else if (name === 'min') {
+          copies.min = (await import('/dist/leaflet-geoman.min.js')).PM;
         } else {
           copies[name] = (
             await import(`/dist/leaflet-geoman.js?copy=${name}`)

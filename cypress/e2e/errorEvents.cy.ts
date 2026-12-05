@@ -81,7 +81,7 @@ describe('pm:error from draw, cut and editors', () => {
         ll(200, 200),
         ll(100, 200),
       ]).addTo(map);
-      // stands in for a self-intersecting polygon, which makes turf throw
+      // a target whose geometry can't be read
       (target as any).toGeoJSON = () => {
         throw new Error('bad geometry');
       };

@@ -184,7 +184,7 @@ abstract class DrawTool {
 }
 
 defineOptions(DrawTool, {
-  snappable: true, // TODO: next major Release, rename it to allowSnapping
+  snappable: true,
   snapDistance: 20,
   snapMiddle: false,
   allowSelfIntersection: true,
