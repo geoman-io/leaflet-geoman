@@ -144,6 +144,14 @@ class Edit {
     }
   }
   applyOptions() {}
+  // Ends the drag of a helper marker before its group is removed. Since
+  // Leaflet 2.0.0-beta.6 a marker removed during its drag fires dragend, and
+  // a dragend handler that rebuilds the markers would then run in the middle
+  // of that removal. Ended here, it runs while the markers are intact. Up to
+  // beta.5 this fires nothing.
+  _endMarkerDrags(group?: L.LayerGroup) {
+    group?.eachLayer((layer) => (layer as L.Marker).dragging?.disable());
+  }
   // Edit and rotate can stay on while another interaction changes the layer,
   // such as a body drag while editing. Their helpers hide while it runs and
   // are rebuilt from the new coordinates when it ends.

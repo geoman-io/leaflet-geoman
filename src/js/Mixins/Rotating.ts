@@ -483,12 +483,14 @@ const RotateMixin: IRotateMixin & ThisType<RotateMixinContext & IRotateMixin> =
     },
     disableRotate() {
       if (this.rotateEnabled()) {
+        // delete the temp polygon. First, because on Leaflet 2.0.0-beta.6
+        // and later this ends a drag of the rotate handle, which is a
+        // rotation to report.
+        this._rotatePoly!.pm.disable();
         if (this._rotatePoly!.pm._layerRotated) {
           this._fireUpdate();
         }
         this._rotatePoly!.pm._layerRotated = false;
-        // delete the temp polygon
-        this._rotatePoly!.pm.disable();
         this._rotatePoly!.remove();
         this._rotatePoly!.pm.setOptions({ rotate: false });
         this._rotatePoly = undefined;

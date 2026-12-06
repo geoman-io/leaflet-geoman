@@ -196,6 +196,7 @@ class EditLine extends Edit {
       this._disableAfterDrag = true;
       return;
     }
+    this._endMarkerDrags(this._markerGroup);
     this._enabled = false;
     this._markerGroup.clearLayers();
     this._markerGroup.removeFrom(this._map);
@@ -255,6 +256,7 @@ class EditLine extends Edit {
 
     // cleanup old ones first
     if (this._markerGroup) {
+      this._endMarkerDrags(this._markerGroup);
       this._markerGroup.removeFrom(map);
       this._markerGroup.clearLayers();
     }

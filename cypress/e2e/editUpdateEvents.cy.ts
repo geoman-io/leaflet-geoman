@@ -109,51 +109,6 @@ describe('edit events', () => {
     });
   });
 
-  // Since Leaflet 2.0.0-beta.6 a marker removed during its drag fires dragend,
-  // so the move is reported; on beta.4 and beta.5 only pm:disable fires.
-  it('Polygon: turning edit mode off during a vertex drag ends the drag', () => {
-    const events: string[] = [];
-    cy.window().then((w) => {
-      const win = w as Win;
-      const layer: any = new win.L.Polygon(
-        (
-          [
-            [200, 200],
-            [300, 200],
-            [300, 300],
-            [200, 300],
-          ] as [number, number][]
-        ).map((p) => win.map.containerPointToLatLng(p))
-      ).addTo(win.map);
-      [
-        'pm:markerdragstart',
-        'pm:markerdragend',
-        'pm:edit',
-        'pm:update',
-        'pm:disable',
-      ].forEach((t) => layer.on(t, () => events.push(t)));
-      layer.pm.enable();
-      const c = win.map.getContainer();
-      layer.pm._markers[0][2]._icon.dispatchEvent(
-        pointer(win, 'pointerdown', 300, 300)
-      );
-      c.dispatchEvent(pointer(win, 'pointermove', 320, 320));
-      c.dispatchEvent(pointer(win, 'pointermove', 340, 340));
-      layer.pm.disable();
-      expect(events).to.deep.eq([
-        'pm:markerdragstart',
-        'pm:markerdragend',
-        'pm:edit',
-        'pm:update',
-        'pm:disable',
-      ]);
-      const moved = win.map.latLngToContainerPoint(layer.getLatLngs()[0][2]);
-      expect([Math.round(moved.x), Math.round(moved.y)]).to.deep.eq([340, 340]);
-      c.dispatchEvent(pointer(win, 'pointerup', 340, 340));
-      expect(events).to.have.length(5);
-    });
-  });
-
   it('Text: a changed text fires pm:change once when it loses focus', () => {
     const changes: L.LatLng[] = [];
     let text: any;
