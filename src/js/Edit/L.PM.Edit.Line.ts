@@ -1005,11 +1005,14 @@ class EditLine extends Edit {
       this.hasSelfIntersection() &&
       this._markerAllowedToDrag === false
     ) {
-      // The rebuild below drops the dragged marker, which then gets no
-      // dragend, so end its drag here as _onMarkerDragEnd would. This runs on
-      // the first move, before the marker's drag → _handleSnapping, so
-      // unbinding that leaves no snap state to clean up.
+      // The rebuild below drops the dragged marker, so end its drag here as
+      // _onMarkerDragEnd would. Since Leaflet 2.0.0-beta.6 a marker removed
+      // during its drag fires dragend (before, it did not), so unbind
+      // _onMarkerDragEnd: the drag ends once. This runs on the first move,
+      // before the marker's drag → _handleSnapping, so unbinding that leaves
+      // no snap state to clean up.
       this._unassignEvents([marker]);
+      marker.off('dragend', this._onMarkerDragEnd, this);
       this._preventRenderingMarkers(false);
       this._fireMarkerDragEnd(e, indexPath, true);
 

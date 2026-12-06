@@ -210,8 +210,8 @@ importers:
         specifier: ^9.1.7
         version: 9.1.7
       leaflet:
-        specifier: 2.0.0-beta.4
-        version: 2.0.0-beta.4
+        specifier: 2.0.0-beta.6
+        version: 2.0.0-beta.6
       lint-staged:
         specifier: ^17.6.0
         version: 17.6.0
@@ -1293,8 +1293,8 @@ packages:
     resolution: {integrity: sha512-gqXddjPqQ6G40VdnI6T6yObEC+pDNvyP95wdQhkWkg7crHH3km5qP1FsOXEkzEQwnz6gz5qGTn1c2Y52wP3OyQ==}
     engines: {'0': node >=0.6.0}
 
-  leaflet@2.0.0-beta.4:
-    resolution: {integrity: sha512-l+3bBeiDgUYGCc4ZWbmjIxfog+dgtd7cdUIINgc1MQtRuWIzxmNM+GF6TL0tA1+/oTEe+4md/neywDfNeIQLlw==}
+  leaflet@2.0.0-beta.6:
+    resolution: {integrity: sha512-i1Dw+K4bgPFSTjSadnKdsSfosO4T+tw3MxNzHHR4eJb6+ihWp35iyYCeGG+axFRDZGwmAg8l5DPrNmxhbt+D3w==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -2776,7 +2776,7 @@ snapshots:
       json-schema: 0.4.0
       verror: 1.10.0
 
-  leaflet@2.0.0-beta.4:
+  leaflet@2.0.0-beta.6:
     dependencies:
       '@types/geojson': 7946.0.16
 

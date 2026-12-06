@@ -37,7 +37,7 @@ Check out the full power of Leaflet-Geoman Pro on [geoman.io/demo](https://www.g
 
 ### Leaflet 2
 
-This version of Leaflet-Geoman requires Leaflet 2 (currently `2.0.0-beta.4`).
+This version of Leaflet-Geoman requires Leaflet 2 (currently `2.0.0-beta.6`).
 Leaflet-Geoman 2.x keeps supporting Leaflet 1. To upgrade from 2.x, see the
 [migration guide](MIGRATION.md).
 
@@ -58,9 +58,9 @@ The module also exports `PM` (for example `PM.setOptIn(true)`) and the
 As a script, after Leaflet's `leaflet-global.js`, which adds `L.PM` and `L.Control.PMButton` to the global `L`:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
 <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css" />
-<script src="https://unpkg.com/leaflet@2.0.0-beta.4/dist/leaflet-global.js"></script>
+<script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman-global.js"></script>
 ```
 
