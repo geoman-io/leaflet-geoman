@@ -463,25 +463,70 @@ describe('Testing the Toolbar', () => {
     });
   });
 
-  it('Disable button before init controller', () => {
-    cy.window().then(({ map, L }) => {
-      map.remove();
+  it('Uses a draw button and its actions after enabling its first render', () => {
+    const actionClick = cy.spy().as('actionClick');
+    cy.window().then((win) => {
+      win.map.remove();
 
-      // create the map
-      map = L.map('map', {
+      const map = win.L.map('map', {
         preferCanvas: false,
         doubleClickZoom: false, // Leaflet 1.8 DoubleTap fix
       }).setView([51.505, -0.09], 13);
-
-      map.pm.Toolbar.setButtonDisabled('drawMarker', true);
-
-      // add leaflet-geoman toolbar
+      win.map = map;
+      map.on('pm:actionclick', actionClick);
+      map.pm.Toolbar.setButtonDisabled('drawPolygon', true);
       map.pm.addControls();
-
-      cy.get('.leaflet-pm-toolbar')
-        .parent('.leaflet-top.leaflet-left')
-        .should('exist');
     });
+
+    cy.toolbarButton('polygon').click({ force: true });
+    cy.toolbarButton('polygon')
+      .closest('.button-container')
+      .find('.action-cancel')
+      .click({ force: true });
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(false);
+      map.pm.Toolbar.setButtonDisabled('drawPolygon', false);
+    });
+    cy.get('@actionClick').should('not.have.been.called');
+
+    cy.toolbarButton('polygon').click();
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(true);
+    });
+    cy.get('.button-container.active .action-cancel').click();
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(false);
+    });
+    cy.get('@actionClick').should('have.been.calledOnce');
+  });
+
+  it('Keeps draw actions available when a disabled button is activated programmatically', () => {
+    const actionClick = cy.spy().as('actionClick');
+    const vertexRemoved = cy.spy().as('vertexRemoved');
+    const create = cy.spy().as('create');
+    cy.window().then(({ map }) => {
+      map.on('pm:actionclick', actionClick);
+      map.on('pm:drawstart', ({ workingLayer }) => {
+        workingLayer.on('pm:vertexremoved', vertexRemoved);
+      });
+      map.on('pm:create', create);
+      map.pm.Toolbar.setButtonDisabled('drawPolyline', true);
+      map.pm.enableDraw('Line');
+    });
+
+    cy.get(mapSelector).click(190, 250);
+    cy.get(mapSelector).click(200, 100);
+    cy.get(mapSelector).click(280, 180);
+    cy.get('.button-container.active .action-removeLastVertex').click();
+    cy.get('@vertexRemoved').should('have.been.calledOnce');
+    cy.get('.button-container.active .action-finish').click();
+
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(false);
+      expect(create).to.have.been.calledOnce;
+      expect(create.firstCall.args[0].layer.getLatLngs()).to.have.length(2);
+    });
+    cy.get('@actionClick').should('have.been.calledTwice');
   });
 
   it('Enable disabled button', () => {
