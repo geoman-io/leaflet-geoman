@@ -65,6 +65,7 @@ Upgrading from 2.x: see [MIGRATION.md](MIGRATION.md).
 
 ### Fixed
 
+- Toolbar buttons disabled before their first render respond to clicks and action clicks after being enabled.
 - When `allowSelfIntersectionEdit` refuses a vertex drag on a self-intersecting line or polygon and resets it, the drag now ends with `pm:markerdragend` (`intersectionReset: true`) and `pm:layerreset`, as a reset at drag end does, and leaves no snapping listener on the map or vertex markers hidden by `limitMarkersToCount`.
 - A line's or polygon's vertices keep snapping after a vertex removal is reset (by a validator or for a self-intersection), after a hole's ring is removed, and after `allowSelfIntersectionEdit` resets a drag. Before, they stopped snapping until edit mode was turned off and on.
 - Turning `snappable` off with `setGlobalOptions` while a line, polygon or rectangle is in edit mode now stops its vertices from snapping.

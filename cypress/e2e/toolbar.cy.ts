@@ -463,24 +463,40 @@ describe('Testing the Toolbar', () => {
     });
   });
 
-  it('Disable button before init controller', () => {
-    cy.window().then(({ map, L }) => {
-      map.remove();
+  it('Uses a draw button and its actions after enabling its first render', () => {
+    const actionClick = cy.spy().as('actionClick');
+    cy.window().then((win) => {
+      win.map.remove();
 
-      // create the map
-      map = new L.Map('map', {
+      const map = new win.L.Map('map', {
         doubleClickZoom: false, // Leaflet 1.8 DoubleTap fix
       }).setView([51.505, -0.09], 13);
-
-      map.pm.Toolbar.setButtonDisabled('drawMarker', true);
-
-      // add leaflet-geoman toolbar
+      win.map = map;
+      map.on('pm:actionclick', actionClick);
+      map.pm.Toolbar.setButtonDisabled('drawPolygon', true);
       map.pm.addControls();
-
-      cy.get('.leaflet-pm-toolbar')
-        .parent('.leaflet-top.leaflet-left')
-        .should('exist');
     });
+
+    cy.toolbarButton('polygon').click({ force: true });
+    cy.toolbarButton('polygon')
+      .closest('.button-container')
+      .find('.action-cancel')
+      .click({ force: true });
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(false);
+      map.pm.Toolbar.setButtonDisabled('drawPolygon', false);
+    });
+    cy.get('@actionClick').should('not.have.been.called');
+
+    cy.toolbarButton('polygon').click();
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(true);
+    });
+    cy.get('.button-container.active .action-cancel').click();
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(false);
+    });
+    cy.get('@actionClick').should('have.been.calledOnce');
   });
 
   it('Enable disabled button', () => {
