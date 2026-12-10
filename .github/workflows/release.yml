@@ -41,12 +41,21 @@ jobs:
           RELEASE_REF: ${{ inputs.release_ref || github.ref }}
         run: |
           RELEASE_REF="${RELEASE_REF#refs/tags/}"
+          # The tag must be v plus a semver version: N.N.N, optionally with a
+          # -prerelease part and a +build part. Anything else stops here,
+          # before it is packed, published or used in a later script.
+          NUM='(0|[1-9][0-9]*)'
+          IDS='[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*'
+          if [[ ! "$RELEASE_REF" =~ ^v$NUM\.$NUM\.$NUM(-$IDS)?(\+$IDS)?$ ]]; then
+            echo "::error::Not a release tag: '$RELEASE_REF'. Expected v followed by a semver version, such as v3.0.0 or v3.0.0-beta.1."
+            exit 1
+          fi
           VERSION="${RELEASE_REF#v}"
           echo "tag=$RELEASE_REF" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           # A version with a prerelease part, such as 3.0.0-beta.1, is published
           # under npm's beta dist-tag, as a GitHub prerelease, without merging
-          # into master. Any other version is a stable release under latest.
+          # into master. A version without one is a stable release under latest.
           if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+- ]]; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
             echo "dist_tag=beta" >> "$GITHUB_OUTPUT"
