@@ -196,6 +196,7 @@ class EditCircleMarker extends Edit {
       this.disableLayerDrag();
     }
     if (this._helperLayers) {
+      this._endMarkerDrags(this._helperLayers);
       this._helperLayers.clearLayers();
       this._helperLayers.removeFrom(this._map);
     }
@@ -287,6 +288,7 @@ class EditCircleMarker extends Edit {
 
     // cleanup old ones first
     if (this._helperLayers) {
+      this._endMarkerDrags(this._helperLayers);
       this._helperLayers.removeFrom(map);
       this._helperLayers.clearLayers();
     }
