@@ -37,17 +37,41 @@ jobs:
 
       - name: Set version
         id: version
+        env:
+          RELEASE_REF: ${{ inputs.release_ref || github.ref }}
         run: |
-          RELEASE_REF="${{ inputs.release_ref || github.ref }}"
           RELEASE_REF="${RELEASE_REF#refs/tags/}"
+          # The tag must be v plus a semver version: N.N.N, optionally with a
+          # -prerelease part and a +build part. Anything else stops here,
+          # before it is packed, published or used in a later script.
+          NUM='(0|[1-9][0-9]*)'
+          IDS='[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*'
+          if [[ ! "$RELEASE_REF" =~ ^v$NUM\.$NUM\.$NUM(-$IDS)?(\+$IDS)?$ ]]; then
+            echo "::error::Not a release tag: '$RELEASE_REF'. Expected v followed by a semver version, such as v3.0.0 or v3.0.0-beta.1."
+            exit 1
+          fi
+          VERSION="${RELEASE_REF#v}"
           echo "tag=$RELEASE_REF" >> "$GITHUB_OUTPUT"
-          echo "version=${RELEASE_REF#v}" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # A version with a prerelease part, such as 3.0.0-beta.1, is published
+          # under npm's beta dist-tag, as a GitHub prerelease, without merging
+          # into master. A version without one is a stable release under latest.
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "dist_tag=beta" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "dist_tag=latest" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          if [ "${{ steps.version.outputs.version }}" != "$PACKAGE_VERSION" ]; then
-            echo "Tag version (${{ steps.version.outputs.tag }}) does not match package.json version ($PACKAGE_VERSION)"
+          if [ "$VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "Tag version ($TAG) does not match package.json version ($PACKAGE_VERSION)"
             exit 1
           fi
 
@@ -75,17 +99,24 @@ jobs:
           name: ${{ steps.version.outputs.version }}
           tag_name: ${{ steps.version.outputs.tag }}
           generate_release_notes: true
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           fail_on_unmatched_files: true
           files: |
             ${{ steps.pack.outputs.file }}
             LICENSE
 
       - name: Publish to NPM
-        run: pnpm publish --no-git-checks --provenance --access public
+        # Publishes the tarball the pack step made and attached to the release
+        env:
+          PACKAGE_FILE: ${{ steps.pack.outputs.file }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+        run: pnpm publish "$PACKAGE_FILE" --tag "$DIST_TAG" --no-git-checks --provenance --access public
 
       - name: Merge changes from develop into master
-        # Only run when a tag triggers the workflow
-        if: startsWith(github.ref, 'refs/tags/')
+        # Only run when a stable version's tag triggers the workflow
+        if: startsWith(github.ref, 'refs/tags/') && steps.version.outputs.prerelease == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Get version
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
@@ -100,7 +131,7 @@ jobs:
           # Checkout master and merge develop
           git checkout master
           #git merge origin/develop --no-edit
-          git merge origin/develop -m "Merge version ${{ steps.version.outputs.version }} from develop to master"
+          git merge origin/develop -m "Merge version $VERSION from develop to master"
 
           # Push merged changes back to master
           git push origin master
