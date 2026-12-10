@@ -37,11 +37,23 @@ jobs:
 
       - name: Set version
         id: version
+        env:
+          RELEASE_REF: ${{ inputs.release_ref || github.ref }}
         run: |
-          RELEASE_REF="${{ inputs.release_ref || github.ref }}"
           RELEASE_REF="${RELEASE_REF#refs/tags/}"
+          VERSION="${RELEASE_REF#v}"
           echo "tag=$RELEASE_REF" >> "$GITHUB_OUTPUT"
-          echo "version=${RELEASE_REF#v}" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # A version with a prerelease part, such as 3.0.0-beta.1, is published
+          # under npm's beta dist-tag, as a GitHub prerelease, without merging
+          # into master. Any other version is a stable release under latest.
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "dist_tag=beta" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "dist_tag=latest" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check version
         run: |
@@ -75,17 +87,22 @@ jobs:
           name: ${{ steps.version.outputs.version }}
           tag_name: ${{ steps.version.outputs.tag }}
           generate_release_notes: true
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           fail_on_unmatched_files: true
           files: |
             ${{ steps.pack.outputs.file }}
             LICENSE
 
       - name: Publish to NPM
-        run: pnpm publish --no-git-checks --provenance --access public
+        # Publishes the tarball the pack step made and attached to the release
+        env:
+          PACKAGE_FILE: ${{ steps.pack.outputs.file }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+        run: pnpm publish "$PACKAGE_FILE" --tag "$DIST_TAG" --no-git-checks --provenance --access public
 
       - name: Merge changes from develop into master
-        # Only run when a tag triggers the workflow
-        if: startsWith(github.ref, 'refs/tags/')
+        # Only run when a stable version's tag triggers the workflow
+        if: startsWith(github.ref, 'refs/tags/') && steps.version.outputs.prerelease == 'false'
         run: |
           # Get version
           PACKAGE_VERSION=$(node -p "require('./package.json').version")

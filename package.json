@@ -29,7 +29,9 @@
     "dist/leaflet-geoman.css.map",
     "dist/leaflet-geoman-unstable.js",
     "dist/leaflet-geoman-unstable.js.map",
-    "dist/types"
+    "dist/types",
+    "MIGRATION.md",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "main": "dist/leaflet-geoman.js",

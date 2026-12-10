@@ -45,6 +45,7 @@ Upgrading from 2.x: see [MIGRATION.md](MIGRATION.md).
 
 ### Changed
 
+- The package now includes `MIGRATION.md` and `CHANGELOG.md`, which the README and the migration guide link to.
 - `dist/leaflet-geoman.min.js` is now built as production, like `leaflet-geoman-global.min.js`, so a page that loads it through an import map, without a bundler, no longer logs development warnings such as unknown options. `leaflet-geoman.js` still leaves `process.env.NODE_ENV` to the app's bundler. The types now declare the `tooltips.placeMarkerTouch` translation.
 - `pm:error` now also fires on the map, as in Leaflet-Geoman Pro 2.x, before `enableDraw()` without a shape and `createNewDrawInstance` with a taken name or unknown class throw (source `Draw`), next to the console error for a polygon Cut can't intersect (source `Cut`) and for a Rectangle with no LatLngs (source `Rectangle`, payload `{ layer }`), and before `focus()` or `blur()` on a Text that is not enabled throws (source `Text`, payload `{ layer }`). The thrown and logged errors are unchanged.
 - Turning edit mode off after dragging a Marker or CircleMarker now fires `pm:update` once instead of twice, as Leaflet-Geoman Pro 2.x does.
