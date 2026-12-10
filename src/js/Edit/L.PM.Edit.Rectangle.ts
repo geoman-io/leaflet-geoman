@@ -75,6 +75,7 @@ class EditRectangle extends EditPolygon {
 
     // cleanup old ones first
     if (this._markerGroup) {
+      this._endMarkerDrags(this._markerGroup);
       this._markerGroup.clearLayers();
     }
 

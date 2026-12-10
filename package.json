@@ -65,7 +65,7 @@
     "cypress": "^16.3.0",
     "esbuild": "^0.28.2",
     "husky": "^9.1.7",
-    "leaflet": "2.0.0-beta.4",
+    "leaflet": "2.0.0-beta.6",
     "lint-staged": "^17.6.0",
     "oxfmt": "^0.78.0",
     "oxlint": "^1.93.0",
