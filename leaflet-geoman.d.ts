@@ -59,28 +59,33 @@ declare module 'leaflet' {
     pm: PM.PMLayer;
   }
 
-  // Leaflet-Geoman events on the map and on every layer
-  interface MapEventMap extends PM.EventMap {}
-  interface LayerEventMap extends PM.EventMap {}
+  // Extend Leaflet's event maps so its listener overloads stay intact.
+  interface MapEventMap extends PM.MapEvents, PM.SharedEvents {}
+  interface LayerEventMap extends PM.LayerEvents, PM.SharedEvents {}
 }
 
 export declare namespace PM {
   /** The payload of each Leaflet-Geoman event, by event type. */
-  interface EventMap {
+  interface EventMap extends MapEvents, LayerEvents, SharedEvents {}
+
+  interface SharedEvents {
     'pm:remove': Parameters<RemoveEventHandler>[0] & L.LeafletEvent;
     'pm:cut': Parameters<CutEventHandler>[0] & L.LeafletEvent;
+    'pm:intersect': Parameters<IntersectEventHandler>[0] & L.LeafletEvent;
     'pm:rotateenable': Parameters<RotateEnableEventHandler>[0] & L.LeafletEvent;
     'pm:rotatedisable': Parameters<RotateDisableEventHandler>[0] &
       L.LeafletEvent;
     'pm:rotatestart': Parameters<RotateStartEventHandler>[0] & L.LeafletEvent;
     'pm:rotate': Parameters<RotateEventHandler>[0] & L.LeafletEvent;
     'pm:rotateend': Parameters<RotateEndEventHandler>[0] & L.LeafletEvent;
+  }
+
+  interface LayerEvents {
     'pm:snapdrag': Parameters<SnapEventHandler>[0] & L.LeafletEvent;
     'pm:snap': Parameters<SnapEventHandler>[0] & L.LeafletEvent;
     'pm:unsnap': Parameters<SnapEventHandler>[0] & L.LeafletEvent;
     'pm:centerplaced': Parameters<CenterPlacedEventHandler>[0] & L.LeafletEvent;
     'pm:edit': Parameters<EditEventHandler>[0] & L.LeafletEvent;
-    'pm:create': Parameters<CreateEventHandler>[0] & L.LeafletEvent;
     'pm:vertexadded': (
       | Parameters<VertexAddedEventHandler>[0]
       | Parameters<VertexAddedEventHandler2>[0]
@@ -95,7 +100,6 @@ export declare namespace PM {
     'pm:markerdragend': Parameters<MarkerDragEndEventHandler>[0] &
       L.LeafletEvent;
     'pm:layerreset': Parameters<LayerResetEventHandler>[0] & L.LeafletEvent;
-    'pm:intersect': Parameters<IntersectEventHandler>[0] & L.LeafletEvent;
     'pm:change': Parameters<ChangeEventHandler>[0] & L.LeafletEvent;
     'pm:textchange': Parameters<TextChangeEventHandler>[0] & L.LeafletEvent;
     'pm:textfocus': Parameters<TextFocusEventHandler>[0] & L.LeafletEvent;
@@ -108,6 +112,10 @@ export declare namespace PM {
     'pm:dragend': Parameters<DragEndEventHandler>[0] & L.LeafletEvent;
     'pm:dragenable': Parameters<DragEnableEventHandler>[0] & L.LeafletEvent;
     'pm:dragdisable': Parameters<DragDisableEventHandler>[0] & L.LeafletEvent;
+  }
+
+  interface MapEvents {
+    'pm:create': Parameters<CreateEventHandler>[0] & L.LeafletEvent;
     'pm:drawstart': Parameters<DrawStartEventHandler>[0] & L.LeafletEvent;
     'pm:drawend': Parameters<DrawEndEventHandler>[0] & L.LeafletEvent;
     'pm:langchange': Parameters<LangChangeEventHandler>[0] & L.LeafletEvent;
