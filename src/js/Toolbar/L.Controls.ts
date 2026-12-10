@@ -337,27 +337,31 @@ class PMButton extends L.Control {
 
       action._node = actionNode;
 
-      if (!button.disabled) {
-        if (action.onClick) {
-          const actionClick = (e: Event) => {
-            // is needed to prevent scrolling when clicking on a-element with href="a"
-            e.preventDefault();
-            let btnName = '';
-            const { buttons } = this._map.pm.Toolbar;
-            for (const btn in buttons) {
-              if (buttons[btn]._button === button) {
-                btnName = btn;
-                break;
-              }
+      if (action.onClick) {
+        const fireActionClick = () => {
+          let btnName = '';
+          const { buttons } = this._map.pm.Toolbar;
+          for (const btn in buttons) {
+            if (buttons[btn]._button === button) {
+              btnName = btn;
+              break;
             }
-            this._fireActionClick(action, btnName, button);
-          };
+          }
+          this._fireActionClick(action, btnName, button);
+        };
 
-          L.DomEvent.on(actionNode, 'click', actionClick, this);
-          L.DomEvent.on(actionNode, 'click', action.onClick, this);
-          L.DomEvent.on(actionNode, 'click', () =>
-            this._updateActiveAction(button)
-          );
+        // Keep separate listeners so an action can stop later listeners.
+        for (const listener of [
+          fireActionClick,
+          action.onClick,
+          () => this._updateActiveAction(button),
+        ]) {
+          L.DomEvent.on(actionNode, 'click', (e: Event) => {
+            // A mode started programmatically still needs its actions.
+            if (!button.disabled || button.toggleStatus) {
+              listener.call(this, e);
+            }
+          });
         }
       }
       return action;
@@ -380,12 +384,10 @@ class PMButton extends L.Control {
     L.DomEvent.disableClickPropagation(newButton);
     L.DomEvent.on(newButton, 'click', L.DomEvent.stop);
 
-    if (!button.disabled) {
-      // before the actual click, trigger a click on currently toggled buttons to
-      // untoggle them and their functionality
-      L.DomEvent.on(newButton, 'click', this._onBtnClick, this);
-      L.DomEvent.on(newButton, 'click', this._triggerClick, this);
-    }
+    // before the actual click, trigger a click on currently toggled buttons to
+    // untoggle them and their functionality
+    L.DomEvent.on(newButton, 'click', this._onBtnClick, this);
+    L.DomEvent.on(newButton, 'click', this._triggerClick, this);
 
     if (button.disabled) {
       newButton.classList.add('pm-disabled');
