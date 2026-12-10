@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Toolbar buttons disabled before their first render respond to clicks and action clicks after being enabled.
 - `setLang(lang, override, fallback)` no longer overwrites the fallback language with the override, so switching back to the fallback shows its built-in text.
 - `setGlobalOptions` replaces array options such as `snappingOrder` instead of merging them index by index.
 - When several layers are equally close, snapping prefers the oldest layer again; the sort read an id that the distance result never had.
