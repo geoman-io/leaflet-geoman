@@ -71,6 +71,7 @@ export declare namespace PM {
   interface SharedEvents {
     'pm:remove': Parameters<RemoveEventHandler>[0] & L.LeafletEvent;
     'pm:cut': Parameters<CutEventHandler>[0] & L.LeafletEvent;
+    'pm:intersect': Parameters<IntersectEventHandler>[0] & L.LeafletEvent;
     'pm:rotateenable': Parameters<RotateEnableEventHandler>[0] & L.LeafletEvent;
     'pm:rotatedisable': Parameters<RotateDisableEventHandler>[0] &
       L.LeafletEvent;
@@ -99,7 +100,6 @@ export declare namespace PM {
     'pm:markerdragend': Parameters<MarkerDragEndEventHandler>[0] &
       L.LeafletEvent;
     'pm:layerreset': Parameters<LayerResetEventHandler>[0] & L.LeafletEvent;
-    'pm:intersect': Parameters<IntersectEventHandler>[0] & L.LeafletEvent;
     'pm:change': Parameters<ChangeEventHandler>[0] & L.LeafletEvent;
     'pm:textchange': Parameters<TextChangeEventHandler>[0] & L.LeafletEvent;
     'pm:textfocus': Parameters<TextFocusEventHandler>[0] & L.LeafletEvent;

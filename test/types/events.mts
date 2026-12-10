@@ -52,6 +52,9 @@ marker.once('pm:cut', (event) => {
   false satisfies IsAny<typeof event.originalLayer>;
   event.originalLayer.remove();
 });
+map.on('pm:intersect', (event) => {
+  false satisfies IsAny<typeof event.intersection>;
+});
 
 map.on('click dblclick', () => {}).off();
 layer.on(eventName, () => {}).off(eventName);
