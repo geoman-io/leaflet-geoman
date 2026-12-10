@@ -499,6 +499,35 @@ describe('Testing the Toolbar', () => {
     cy.get('@actionClick').should('have.been.calledOnce');
   });
 
+  it('Keeps draw actions available when a disabled button is activated programmatically', () => {
+    const actionClick = cy.spy().as('actionClick');
+    const vertexRemoved = cy.spy().as('vertexRemoved');
+    const create = cy.spy().as('create');
+    cy.window().then(({ map }) => {
+      map.on('pm:actionclick', actionClick);
+      map.on('pm:drawstart', ({ workingLayer }) => {
+        workingLayer.on('pm:vertexremoved', vertexRemoved);
+      });
+      map.on('pm:create', create);
+      map.pm.Toolbar.setButtonDisabled('drawPolyline', true);
+      map.pm.enableDraw('Line');
+    });
+
+    cy.get(mapSelector).click(190, 250);
+    cy.get(mapSelector).click(200, 100);
+    cy.get(mapSelector).click(280, 180);
+    cy.get('.button-container.active .action-removeLastVertex').click();
+    cy.get('@vertexRemoved').should('have.been.calledOnce');
+    cy.get('.button-container.active .action-finish').click();
+
+    cy.window().then(({ map }) => {
+      expect(map.pm.globalDrawModeEnabled()).to.equal(false);
+      expect(create).to.have.been.calledOnce;
+      expect(create.firstCall.args[0].layer.getLatLngs()).to.have.length(2);
+    });
+    cy.get('@actionClick').should('have.been.calledTwice');
+  });
+
   it('Enable disabled button', () => {
     let eventFired = '';
     cy.window().then(({ map }) => {

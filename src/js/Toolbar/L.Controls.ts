@@ -357,7 +357,8 @@ class PMButton extends L.Control {
           () => this._updateActiveAction(button),
         ]) {
           L.DomEvent.on(actionNode, 'click', (e: Event) => {
-            if (!button.disabled) {
+            // A mode started programmatically still needs its actions.
+            if (!button.disabled || button.toggleStatus) {
               listener.call(this, e);
             }
           });
