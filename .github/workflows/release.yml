@@ -65,10 +65,13 @@ jobs:
           fi
 
       - name: Check version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          if [ "${{ steps.version.outputs.version }}" != "$PACKAGE_VERSION" ]; then
-            echo "Tag version (${{ steps.version.outputs.tag }}) does not match package.json version ($PACKAGE_VERSION)"
+          if [ "$VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "Tag version ($TAG) does not match package.json version ($PACKAGE_VERSION)"
             exit 1
           fi
 
@@ -112,6 +115,8 @@ jobs:
       - name: Merge changes from develop into master
         # Only run when a stable version's tag triggers the workflow
         if: startsWith(github.ref, 'refs/tags/') && steps.version.outputs.prerelease == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Get version
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
@@ -126,7 +131,7 @@ jobs:
           # Checkout master and merge develop
           git checkout master
           #git merge origin/develop --no-edit
-          git merge origin/develop -m "Merge version ${{ steps.version.outputs.version }} from develop to master"
+          git merge origin/develop -m "Merge version $VERSION from develop to master"
 
           # Push merged changes back to master
           git push origin master
