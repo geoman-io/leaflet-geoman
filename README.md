@@ -31,6 +31,28 @@
 
 Visit [geoman.io/docs](https://www.geoman.io/docs) to get started.
 
+### TypeScript
+
+Event payloads such as `pm:edit` and `pm:create` type `e.layer` as `L.Layer`. Narrow or cast `e.layer` to the specific Leaflet layer class before calling shape-specific methods:
+
+```ts
+import * as L from 'leaflet';
+
+// Narrow with instanceof (no cast needed)
+layer.on('pm:edit', (e) => {
+  if (e.layer instanceof L.Polygon) {
+    const latLngs = e.layer.getLatLngs();
+  }
+});
+
+// Or check e.shape and cast
+layer.on('pm:edit', (e) => {
+  if (e.shape === 'Polygon') {
+    const latLngs = (e.layer as L.Polygon).getLatLngs();
+  }
+});
+```
+
 ## Demo
 
 Check out the full power of Leaflet-Geoman Pro on [geoman.io/demo](https://www.geoman.io/demo)
