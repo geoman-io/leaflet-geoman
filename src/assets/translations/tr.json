@@ -7,9 +7,12 @@
     "finishLine": "Bitirmek için mevcut herhangi bir işaretçiyi tıklayın",
     "finishPoly": "Bitirmek için ilk işaretçiyi tıklayın",
     "finishRect": "Bitirmek için tıklayın",
-    "startCircle": "Daire merkezine yerleştirmek için tıklayın",
+    "startCircle": "Daire merkezini yerleştirmek için tıklayın",
     "finishCircle": "Daireyi bitirmek için tıklayın",
-    "placeCircleMarker": "Daire işaretçisi yerleştirmek için tıklayın"
+    "placeCircleMarker": "Daire işaretçisi yerleştirmek için tıklayın",
+    "placeText": "Metin yerleştirmek için tıklayın",
+    "selectFirstLayerFor": "{action} için ilk katmanı seçin",
+    "selectSecondLayerFor": "{action} için ikinci katmanı seçin"
   },
   "actions": {
     "finish": "Bitir",
@@ -17,7 +20,7 @@
     "removeLastVertex": "Son köşeyi kaldır"
   },
   "buttonTitles": {
-    "drawMarkerButton": "Çizim İşaretçisi",
+    "drawMarkerButton": "İşaretçi çiz",
     "drawPolyButton": "Çokgenler çiz",
     "drawLineButton": "Çoklu çizgi çiz",
     "drawCircleButton": "Çember çiz",
@@ -29,6 +32,23 @@
     "drawCircleMarkerButton": "Daire işaretçisi çiz",
     "snappingButton": "Sürüklenen işaretçiyi diğer katmanlara ve köşelere yapıştır",
     "pinningButton": "Paylaşılan köşeleri birbirine sabitle",
-    "rotateButton": "Katmanı döndür"
+    "rotateButton": "Katmanı döndür",
+    "drawTextButton": "Metin ekle",
+    "scaleButton": "Katmanları ölçeklendir",
+    "autoTracingButton": "Çizgiyi otomatik izle",
+    "snapGuidesButton": "Yakalama kılavuzlarını göster",
+    "unionButton": "Katmanları birleştir",
+    "differenceButton": "Katmanları çıkar"
+  },
+  "measurements": {
+    "totalLength": "Uzunluk",
+    "segmentLength": "Parça uzunluğu",
+    "area": "Alan",
+    "radius": "Yarıçap",
+    "perimeter": "Çevre",
+    "height": "Yükseklik",
+    "width": "Genişlik",
+    "coordinates": "Konum",
+    "coordinatesMarker": "İşaretçi konumu"
   }
 }
