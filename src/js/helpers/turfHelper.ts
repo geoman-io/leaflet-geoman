@@ -265,8 +265,7 @@ export function flattenPolyline(
   }
 
   const geometry = getGeometry(polyline);
-  // Depth looks at the first part. An empty part is `[]`, so a MultiLineString
-  // is mistaken for a LineString and `@turf/line-split` throws.
+  // Use the geometry type so an empty first part can't hide a MultiLineString.
   if (geometry.type === 'MultiLineString') {
     return geometry.coordinates
       .filter((coord) => coord.length >= 2)

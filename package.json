@@ -40,7 +40,6 @@
     "@turf/boolean-contains": "^7.4.0",
     "@turf/kinks": "^7.4.0",
     "@turf/line-intersect": "^7.4.0",
-    "@turf/line-split": "^7.4.0",
     "lodash": "4.18.1",
     "polyclip-ts": "^0.16.8"
   },
