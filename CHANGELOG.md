@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Cut removes the portions of a line inside the drawn polygon. Line portions outside the polygon, inside its holes, or along its boundary remain.
+
 ## [2.20.9] - 2026-12-10
 
 ### Fixed
