@@ -175,9 +175,6 @@ importers:
       '@turf/line-intersect':
         specifier: ^7.4.0
         version: 7.4.0
-      '@turf/line-split':
-        specifier: ^7.4.0
-        version: 7.4.0
       lodash:
         specifier: 4.18.1
         version: 4.18.1
