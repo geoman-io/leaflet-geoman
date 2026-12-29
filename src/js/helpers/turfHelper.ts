@@ -170,6 +170,85 @@ export function contains(
   }
 }
 
+/** Keep runs outside the cutter or on its boundary, in line order. */
+export function cutLine(line: Position[], cutter: PolygonInput): Position[][] {
+  const polygon = getGeometry(withoutDegenerateRings(cutter));
+  const rings = (
+    polygon.type === 'Polygon'
+      ? polygon.coordinates
+      : polygon.coordinates.flat()
+  ).filter(ringIsUsable);
+  if (!rings.length) return [line];
+
+  const parts: Position[][] = [];
+  let outside: Position[] | undefined;
+  for (let i = 1; i < line.length; i += 1) {
+    const a = line[i - 1];
+    const b = line[i];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    if (dx === 0 && dy === 0) continue;
+
+    const stops = new Set([0, 1]);
+    const overlaps: [number, number][] = [];
+    const project = (x: number, y: number) =>
+      Math.abs(dx) >= Math.abs(dy) ? x / dx : y / dy;
+    for (const ring of rings) {
+      for (let j = 1; j < ring.length; j += 1) {
+        const x1 = ring[j - 1][0] - a[0];
+        const y1 = ring[j - 1][1] - a[1];
+        const x2 = ring[j][0] - a[0];
+        const y2 = ring[j][1] - a[1];
+        const side1 = dx * y1 - dy * x1;
+        const side2 = dx * y2 - dy * x2;
+        if (side1 === 0 && side2 === 0) {
+          const t1 = project(x1, y1);
+          const t2 = project(x2, y2);
+          const lo = Math.max(0, Math.min(t1, t2));
+          const hi = Math.min(1, Math.max(t1, t2));
+          if (lo < hi) {
+            stops.add(lo);
+            stops.add(hi);
+            overlaps.push([lo, hi]);
+          }
+        } else if ((side1 <= 0 && side2 >= 0) || (side1 >= 0 && side2 <= 0)) {
+          const t =
+            side1 === 0
+              ? project(x1, y1)
+              : side2 === 0
+                ? project(x2, y2)
+                : (x1 * y2 - y1 * x2) / (side2 - side1);
+          if (t > 0 && t < 1) stops.add(t);
+        }
+      }
+    }
+
+    // Split each straight segment at the original ring edges. Test the open
+    // intervals, so rounding at a crossing can't make an interior run survive.
+    const at = (t: number) =>
+      t === 0 ? a : t === 1 ? b : [a[0] + t * dx, a[1] + t * dy];
+    const sorted = [...stops].sort((x, y) => x - y);
+    for (let j = 1; j < sorted.length; j += 1) {
+      const lo = sorted[j - 1];
+      const mid = (lo + sorted[j]) / 2;
+      // Explicit overlaps also keep a sloped boundary when interpolation
+      // rounds the midpoint slightly inside it.
+      const interior =
+        !overlaps.some(([start, end]) => mid >= start && mid <= end) &&
+        booleanContains(polygon, { type: 'Point', coordinates: at(mid) });
+      if (interior) {
+        if (outside && lo > 0) outside.push(at(lo));
+        outside = undefined;
+      } else if (!outside) {
+        outside = [at(lo)];
+        parts.push(outside);
+      }
+    }
+    if (outside) outside.push(b);
+  }
+  return parts;
+}
+
 // LineString coords returns 1
 // MultiLineString coords returns 2
 export function getDepthOfCoords(coords: unknown): number {
