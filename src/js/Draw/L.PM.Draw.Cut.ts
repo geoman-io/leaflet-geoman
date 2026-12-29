@@ -91,14 +91,13 @@ interface CutDrawOptions {
 }
 
 import lineIntersect from '@turf/line-intersect';
-import lineSplit from '@turf/line-split';
 import get from 'lodash/get';
 import Draw from './L.PM.Draw';
 import DrawPolygon from './L.PM.Draw.Polygon';
 import { defineOptions } from '../helpers/classes';
 import { fireError, isDegenerateLatLngRing } from '../helpers';
 import {
-  contains,
+  cutLine,
   difference,
   flattenPolyline,
   groupToMultiLineString,
@@ -399,35 +398,11 @@ class DrawCut extends DrawPolygon {
       diff = difference(l.toGeoJSON(15), layer.toGeoJSON(15));
     } else {
       const features = flattenPolyline(l);
+      const cutter = layer.toGeoJSON(15);
 
       features.forEach((feature) => {
-        const part = (feature as GeoJSON.Feature<GeoJSON.LineString>).geometry
-          ?.coordinates;
-        // An empty multi-line part is `[]`. `@turf/line-split` then throws
-        // `line must be LineString`, and cut finish has no catch.
-        if (!part || part.length < 2) {
-          return;
-        }
-        // get splitted line to look which line part is coverd by the cut polygon
-        const lineDiff = lineSplit(
-          feature as GeoJSON.Feature<GeoJSON.LineString>,
-          layer.toGeoJSON(15)
-        );
-
-        let group: L.GeoJSON;
-        if (lineDiff && lineDiff.features.length > 0) {
-          group = new L.GeoJSON(lineDiff);
-        } else {
-          group = new L.GeoJSON(feature as GeoJSON.Feature);
-        }
-
-        group.getLayers().forEach((lay) => {
-          // add only parts to the map, they are not covered by the cut polygon
-          if (
-            !contains(layer.toGeoJSON(15), (lay as L.Polyline).toGeoJSON(15))
-          ) {
-            lay.addTo(fg);
-          }
+        cutLine(feature.geometry.coordinates, cutter).forEach((part) => {
+          fg.addData({ type: 'LineString', coordinates: part });
         });
       });
 

@@ -236,16 +236,14 @@ describe('Draw & Edit Line', () => {
     cy.get(mapSelector).click(394, 203);
 
     cy.toolbarButton('edit').click();
-    // Updated expectations after @turf/line-split 7.3.x changes:
-    // lineSplit now correctly includes intersection points on both resulting segments,
-    // producing 5 line segments (was 4) and 12 vertices (was 10)
-    cy.hasVertexMarkers(12);
-    cy.hasMiddleMarkers(7);
+    // The triangle removes two spans from the second line and leaves the first intact.
+    cy.hasVertexMarkers(10);
+    cy.hasMiddleMarkers(6);
 
     cy.window().then(({ map }) => {
       const layers = map.pm.getGeomanDrawLayers() as L.Polyline[];
       expect(layers.length).to.eq(1);
-      expect(layers[0].getLatLngs().length).to.eq(5);
+      expect(layers[0].getLatLngs().length).to.eq(4);
     });
   });
 
