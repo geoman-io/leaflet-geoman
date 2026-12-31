@@ -423,7 +423,7 @@ const RotateMixin: IRotateMixin & ThisType<RotateMixinContext & IRotateMixin> =
         )
       );
       // store the new latlngs
-      this._rotateOrgLatLng = L.polygon(this._layer.getLatLngs()).getLatLngs();
+      this._rotateOrgLatLng = copyLatLngs(this._layer);
       this._setAngle(this.getAngle() + degrees);
       if (
         this.rotateEnabled() &&
