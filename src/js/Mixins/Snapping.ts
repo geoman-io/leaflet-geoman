@@ -692,6 +692,20 @@ const SnapMixin: ISnapMixin & ThisType<SnapMixinContext & ISnapMixin> = {
       }
     }
 
+    // Projection can move a snap just outside a boundary, even at its midpoint.
+    // Keep the shared coordinate only if Leaflet considers the points equal:
+    // in a custom CRS the projected segment may actually curve in lat/lng.
+    if (A.lat === B.lat || A.lng === B.lng) {
+      const exact = {
+        ...snapLatlng,
+        lat: A.lat === B.lat ? A.lat : snapLatlng.lat,
+        lng: A.lng === B.lng ? A.lng : snapLatlng.lng,
+      };
+      if (L.latLng(snapLatlng).equals(exact)) {
+        return exact;
+      }
+    }
+
     // return the copy of snapping point
     return { ...snapLatlng };
   },
