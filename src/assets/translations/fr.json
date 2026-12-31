@@ -9,7 +9,10 @@
     "finishRect": "Cliquez pour terminer",
     "startCircle": "Cliquez pour placer le centre du cercle",
     "finishCircle": "Cliquez pour finir le cercle",
-    "placeCircleMarker": "Cliquez pour placer le marqueur circulaire"
+    "placeCircleMarker": "Cliquez pour placer le marqueur circulaire",
+    "placeText": "Cliquez pour placer du texte",
+    "selectFirstLayerFor": "Sélectionnez le premier calque pour : {action}",
+    "selectSecondLayerFor": "Sélectionnez le second calque pour : {action}"
   },
   "actions": {
     "finish": "Terminer",
@@ -29,6 +32,23 @@
     "drawCircleMarkerButton": "Dessiner un marqueur circulaire",
     "snappingButton": "Glisser le marqueur vers d'autres couches et sommets",
     "pinningButton": "Épingler ensemble les sommets partagés",
-    "rotateButton": "Tourner des calques"
+    "rotateButton": "Tourner des calques",
+    "drawTextButton": "Ajouter du texte",
+    "scaleButton": "Redimensionner des calques",
+    "autoTracingButton": "Tracer automatiquement une ligne",
+    "snapGuidesButton": "Afficher les guides d'accrochage",
+    "unionButton": "Fusionner des calques",
+    "differenceButton": "Soustraire des calques"
+  },
+  "measurements": {
+    "totalLength": "Longueur",
+    "segmentLength": "Longueur du segment",
+    "area": "Aire",
+    "radius": "Rayon",
+    "perimeter": "Périmètre",
+    "height": "Hauteur",
+    "width": "Largeur",
+    "coordinates": "Position",
+    "coordinatesMarker": "Position du marqueur"
   }
 }
