@@ -197,6 +197,36 @@ describe('Rotation', () => {
     });
   });
 
+  it('keeps the coordinates of a line when it is dragged after rotateLayer', () => {
+    cy.window().then(({ map, L }) => {
+      const open = [
+        [250, 250],
+        [450, 250],
+        [450, 350],
+      ];
+      const closed = [...open, open[0]];
+
+      [open, closed].forEach((points) => {
+        const line = L.polyline(
+          points.map(([x, y]) => map.containerPointToLatLng([x, y]))
+        ).addTo(map);
+        line.pm.enableRotate();
+        line.pm.rotateLayer(30);
+
+        const marker = (line.pm._rotatePoly.pm._markers as L.Marker[][])[0][0];
+        marker.fire('dragstart', { target: marker });
+        marker.setLatLng(map.containerPointToLatLng([260, 210]));
+        marker.fire('drag', { target: marker });
+        marker.fire('dragend', { target: marker });
+
+        const { geometry } = line.toGeoJSON();
+        expect(geometry.type).to.eq('LineString');
+        expect(geometry.coordinates).to.have.length(points.length);
+        line.remove();
+      });
+    });
+  });
+
   it('removes hidden rotatePoly if layer is removed', () => {
     cy.toolbarButton('rectangle')
       .click()

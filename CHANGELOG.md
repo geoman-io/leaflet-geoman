@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Dragging the rotation handle of a line after `rotateLayer` keeps it a line. It became a multi-line before, and a closed line lost its last point.
+
 ## [2.20.10] - 2026-12-29
 
 ### Fixed
